@@ -1528,7 +1528,7 @@ game.import('character',function(lib,game,ui,get,ai,_status){
                     <span class="greentext">[被动]虚空境</span><br>
                     <span class='tiaoJian'>(若你拥有【绝界】)</span>你拥有的基础效果无法触发。`,
                 },
-                markimage:'image/card/zhuanShu/juejie.webp',
+                markimage:'image/card/zhuanShu/jueJie.webp',
                 onremove:'storage',
                 group:['jueJieX_zero','jueJieX_remove','jueJieX_attack','jueJieX_wuFa'],
                 subSkill:{
