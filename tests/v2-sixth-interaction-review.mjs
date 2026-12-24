@@ -48,18 +48,28 @@ const fixture=async function(event){
     const start=game.getGlobalHistory("everything").length;
     const beforeGains=new Map(game.players.map(p=>[p,p.getAllHistory("gain").length]));
     const beforeMorale={red:game.hongShiQi,blue:game.lanShiQi};
+    // Observe the exact real DOM card across native hand and discard containers.
+    // Merely observing DOM mutations never changes a card or its legal choices.
+    const zones=new Map([[ui.discardPile,"discard"]]);
+    for(const p of game.players){for(const node of [p.node.handcards1,p.node.handcards2]){if(node)zones.set(node,p===recipient?"recipient":p===actor?"actor":p===mate?"victim":"other");}}
+    const cardMoves=[];
+    const observe=records=>{for(const r of records){for(const n of r.addedNodes){if(n===drawn)cardMoves.push({zone:zones.get(r.target),kind:"enter",id:drawn.cardid});}for(const n of r.removedNodes){if(n===drawn)cardMoves.push({zone:zones.get(r.target),kind:"exit",id:drawn.cardid});}}};
+    const observer=new MutationObserver(observe);for(const zone of zones.keys())observer.observe(zone,{childList:true});
     globalThis.__v2OverflowSelection=null;
-    await hook("faShu","faShuEnd",actor,{yingZhan:false});
+    try{await hook("faShu","faShuEnd",actor,{yingZhan:false});}finally{observe(observer.takeRecords());observer.disconnect();}
     const history=game.getGlobalHistory("everything").slice(start);
     // Native gain records live in each player's gain history, not in the global everything list.
     const nativeGains=game.players.flatMap(p=>p.getAllHistory("gain").slice(beforeGains.get(p)));
     const movements=[...history.filter(e=>e.name==="discard"),...nativeGains].filter(e=>Array.isArray(e.cards)&&e.cards.includes(drawn)).map(e=>({name:e.name,player:e.player?.name,recipient:e.player===recipient,actor:e.player===actor,fromMate:e.player===mate,overflow:e.baoPai===true}));
-    const result={overflow,card:drawn.cardid,position:get.position(drawn,true),recorded:actor.storage.fuYinCard===drawn,recipientHas:recipient.getCards("h").includes(drawn),actorHas:actor.getCards("h").includes(drawn),piety:actor.countZhiShiWu("daZuiQianCheng"),actorHealing:actor.zhiLiao,movements,overflowChoice:globalThis.__v2OverflowSelection||null,relatedMoraleEvents:history.filter(e=>e.name==="changeShiQi"&&e.num<0).length,beforeMorale,afterMorale:{red:game.hongShiQi,blue:game.lanShiQi}};
+    const entered=cardMoves.filter(m=>m.kind==="enter").map(m=>m.zone).filter((zone,index,all)=>index===0||zone!==all[index-1]);
+    const copies=[...game.players.flatMap(p=>p.getCards("h")),...ui.discardPile.childNodes].filter(c=>c.cardid===drawn.cardid).length;
+    const result={overflow,card:drawn.cardid,position:get.position(drawn,true),recorded:actor.storage.fuYinCard===drawn,recipientHas:recipient.getCards("h").includes(drawn),actorHas:actor.getCards("h").includes(drawn),piety:actor.countZhiShiWu("daZuiQianCheng"),actorHealing:actor.zhiLiao,movements,cardMoves,entered,copies,overflowChoice:globalThis.__v2OverflowSelection||null,relatedMoraleEvents:history.filter(e=>e.name==="changeShiQi"&&e.num<0).length,beforeMorale,afterMorale:{red:game.hongShiQi,blue:game.lanShiQi},nativeGains:nativeGains.map(e=>({name:e.name,player:e.player?.name,cards:e.cards?.map(c=>c.cardid)||[]}))};
     globalThis.__v2OverflowCard=null;
     check(result.recorded&&result.piety===1&&result.actorHealing===0&&!result.actorHas,"Native Gospel/absolution settlement mismatch "+JSON.stringify(result));
-    check(movements.filter(e=>e.name==="gain"&&e.recipient).length===1&&movements.some(e=>e.name==="discard"&&e.fromMate)&&!movements.some(e=>e.name==="gain"&&e.actor),"Card conservation violation "+JSON.stringify(result));
-    if(overflow)check(result.position==="d"&&!result.recipientHas&&movements.some(e=>e.name==="discard"&&e.recipient&&e.overflow)&&result.overflowChoice?.card===drawn.cardid,"Exact card overflow not observed "+JSON.stringify(result));
-    else check(result.recipientHas&&result.position==="h","Normal gain did not persist "+JSON.stringify(result));
+    check(result.copies===1&&entered.filter(z=>z==="recipient").length===1&&!entered.includes("actor")&&!entered.includes("other")&&movements.filter(e=>e.name==="discard"&&e.fromMate).length===1&&!movements.some(e=>e.name==="gain"&&e.actor),"Exact native card conservation/transfer violation "+JSON.stringify(result));
+    const moraleLoss=(beforeMorale.red+beforeMorale.blue)-(result.afterMorale.red+result.afterMorale.blue);
+    if(overflow)check(result.position==="d"&&!result.recipientHas&&entered.at(-1)==="discard"&&movements.filter(e=>e.name==="discard"&&e.recipient&&e.overflow).length===1&&result.overflowChoice?.card===drawn.cardid&&moraleLoss===1&&result.relatedMoraleEvents===1,"Exact card overflow not observed "+JSON.stringify(result));
+    else check(result.recipientHas&&result.position==="h"&&entered.at(-1)==="recipient"&&moraleLoss===0&&result.relatedMoraleEvents===0,"Normal gain did not persist "+JSON.stringify(result));
     return result;
    };
    await run("absolution-gospel-normal-transfer",()=>test(false));
