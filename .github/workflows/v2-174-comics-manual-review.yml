@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF_NAME" = integration/v2-174-comics-review-20261224
-          test "$(git rev-parse HEAD^)" = 88ebe0e533b25b5b49fcc8a439a0b87c8c968ff9
+          test "$(git rev-parse HEAD^)" = 361994c398ab14724601ff5a1bdf9a900bc0ab63
           test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
           test "$(git ls-remote origin refs/heads/backup/v2-before-update-20261224-caa9360ad9b5 | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
           test "$(git rev-parse 'caa9360ad9b575eb2bb5f23245c7a7e39525f13f^{tree}')" = 28507d965aeb7b3ad1e17ef8016d28137f1ae0e0
@@ -44,7 +44,19 @@ jobs:
           assert.throws(()=>expectedXingBeiInitOverlay(Buffer.concat([source,Buffer.from('\n')])));
           console.log('V2_APPROVED_EXACT_OVERLAY_PASS');
           NODE
-          test -z "$(git diff --name-only HEAD^ HEAD -- character/ card/ game/ mode/ noname/ extension/ ops/ tools/ audio/ image/ .github/workflows/v2-upstream-controlled-auto-sync.yml)"
+          test -z "$(git diff --name-only HEAD^ HEAD -- character/ card/ game/ mode/ noname/ extension/ ops/ tools/ audio/ image/ .github/workflows/v2-upstream-controlled-auto-sync.yml ':(exclude)extension/无名杯UI优化包/info.json' ':(exclude)extension/无名杯UI优化包/package.js')"
+          test "$(git rev-parse 'HEAD:extension/无名杯UI优化包/info.json')" = a966b067e29491076134408c5a99bd3e829e41bc
+          test "$(git rev-parse 'HEAD:extension/无名杯UI优化包/package.js')" = 40088b6a2882abaa39f11e3d76e34d72adc7eceb
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync} from 'node:fs';
+          for(const path of ['extension/无名杯UI优化包/info.json','extension/无名杯UI优化包/package.js']){
+            const previous=execFileSync('git',['show','HEAD^:'+path],{encoding:'utf8'});
+            assert.equal(readFileSync(path,'utf8'),previous.replace('"2.27"','"2.28"'));
+          }
+          console.log('V2_EXACT_ORIGINAL_VERSION_METADATA_PASS');
+          NODE
           for p in mode/xingBei.js tools/v2-xingbei-init-overlay.mjs tools/v2-upstream-sync.mjs tools/v2-approved-compat-stage.mjs tests/v2-public-site-audit.mjs tests/v2-approved-lifecycle.mjs tests/v2-approved-comics.mjs tests/v2-native-settlement-review.mjs tests/v2-fifth-native-review.mjs tests/v2-fifth-resource-review.mjs tests/v2-sixth-interaction-review.mjs tests/v2-sixth-full-match.mjs tests/v2-final-public-text-review.mjs; do node --check "$p"; done
       - name: Stage only previously reviewed 1.7.4 source and non-audio resources in isolated runner
         id: stage
@@ -105,11 +117,13 @@ jobs:
           set +e
           V2_SIXTH_PROFILE=gospel node tests/v2-sixth-interaction-review.mjs &
           g=$!
-          V2_SIXTH_PROFILE=bard node tests/v2-sixth-interaction-review.mjs &
+          V2_SIXTH_PROFILE=bard-pay node tests/v2-sixth-interaction-review.mjs &
           b=$!
           wait "$g"; gs=$?
           wait "$b"; bs=$?
-          test "$gs" -eq 0 && test "$bs" -eq 0
+          V2_SIXTH_PROFILE=bard-decline node tests/v2-sixth-interaction-review.mjs
+          ds=$?
+          test "$gs" -eq 0 && test "$bs" -eq 0 && test "$ds" -eq 0
       - name: Complete native offline 2v2 and 3v3 matches (extension enabled in 3v3)
         if: always() && !cancelled() && steps.review_server.outcome == 'success' && !contains(github.event.head_commit.message, '[v2-sixth-gospel-retry]')
         run: node tests/v2-sixth-full-match.mjs
@@ -135,7 +149,8 @@ jobs:
             artifacts/v2-fifth-extension/
             artifacts/v2-fifth-resource/
             artifacts/v2-sixth-gospel/
-            artifacts/v2-sixth-bard/
+            artifacts/v2-seventh-bard-pay/
+            artifacts/v2-seventh-bard-decline/
             artifacts/v2-sixth-full-match/
             artifacts/v2-final-source-review/
             artifacts/v2-comics/

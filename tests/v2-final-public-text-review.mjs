@@ -29,7 +29,31 @@ for(const p of declared.keys()){
  assert.ok(!p.includes("..")&&!p.includes("\\")&&!p.startsWith("/"));
  assert.match(p,/^(?:character|game|layout|mode|noname|theme|extension)\/.+\.(?:js|mjs|ts|css|json|html)$/i);
 }
-const out={source:orig,upstream:reviewed.upstream,configuredEntries:declared.size,gitChangedSources:changedGit,matched:[],approvedExceptions:[],missingOptional:[],blocking:[],note:"Scope is the explicit published text inventory, all reviewed 1.7.4 source sources and two V2 exceptions; not a complete resource/playback or all-file parity claim."};
+const extensionGitCommit="d3e8c4b8bbca6db89d4a8b57c2dfe7e7b20fb7cf";
+// This candidate-specific source allowance is restricted to the exact two
+// version-only metadata files approved for original-source inheritance. The
+// primary published site is always checked; no generic 404 fallback exists.
+const originalMetadata=new Map([
+ ["extension/无名杯UI优化包/info.json","a966b067e29491076134408c5a99bd3e829e41bc"],
+ ["extension/无名杯UI优化包/package.js","40088b6a2882abaa39f11e3d76e34d72adc7eceb"]
+]);
+const blobSha=bytes=>createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
+async function pinnedMetadata(path){
+ const relative=path.slice("extension/".length);
+ const url="https://raw.githubusercontent.com/RancherJie/noname_xingbei_extension/"+extensionGitCommit+"/"+relative.split("/").map(encodeURIComponent).join("/");
+ const r=await fetch(url,{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(30000)});
+ assert.equal(r.status,200,"Pinned original extension Git metadata unavailable");
+ const bytes=Buffer.from(await r.arrayBuffer());
+ assert.ok(bytes.length>0&&bytes.length<=100000,"Invalid original metadata size");
+ const src=new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+ assert.ok(!src.includes("\u0000")&&!/^\s*<(?:!doctype|html)/i.test(src));
+ assert.equal(blobSha(bytes),originalMetadata.get(path),"Exact original Git blob mismatch");
+ assert.ok(existsSync(path),"Original metadata not present in candidate");
+ assert.deepEqual(readFileSync(path),bytes,"Candidate metadata differs from exact original Git blob");
+ assert.match(src,/"version"\s*:\s*"2\.28"/,"Unexpected original metadata version");
+ return {bytes,entry:{path,repository:"RancherJie/noname_xingbei_extension",commit:extensionGitCommit,gitBlob:blobSha(bytes),sha256:sha(bytes),version:"2.28"}};
+}
+const out={source:orig,upstream:reviewed.upstream,configuredEntries:declared.size,gitChangedSources:changedGit,matched:[],approvedExceptions:[],originalGitFallback:[],missingOptional:[],blocking:[],note:"Scope is explicit published text inventory, all reviewed 1.7.4 source and two V2 overlays, with two exact upstream Git metadata files separately classified if the official public website returns 404. Not complete resource/playback or all-file parity."};
 const pinned=new Map(reviewed.source.map(s=>[s.path,s.sha256]));
 const paths=[...declared];
 let cursor=0;
@@ -37,6 +61,14 @@ async function check([p,required]){
  try{
   const url=orig+p.split("/").map(encodeURIComponent).join("/")+"?v2_final_review="+reviewed.upstream.slice(0,12);
   const r=await fetch(url,{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(30000)});
+  if(originalMetadata.has(p)){
+   const official=await pinnedMetadata(p);
+   if(r.status===404){out.originalGitFallback.push({...official.entry,publicStatus:404,provenance:"pinned upstream Git; not public-site parity"});return;}
+   assert.equal(r.status,200,"Unexpected public status for original metadata");
+   const bytes=Buffer.from(await r.arrayBuffer());
+   assert.deepEqual(bytes,official.bytes,"Public and pinned original extension metadata differ");
+   out.matched.push({...official.entry,published:sha(bytes),staged:sha(bytes),bytes:bytes.length});return;
+  }
   if(r.status===404&&!required&&!existsSync(p)){out.missingOptional.push(p);return;}
   assert.equal(r.status,200,"Unexpected public source status");
   const bytes=Buffer.from(await r.arrayBuffer());
@@ -69,11 +101,11 @@ async function check([p,required]){
  }catch(e){out.blocking.push({path:p,error:String(e).slice(0,600)});}
 }
 await Promise.all(Array.from({length:5},async()=>{while(cursor<paths.length)await check(paths[cursor++]);}));
-for(const field of ["matched","approvedExceptions","blocking"])out[field].sort((a,b)=>a.path.localeCompare(b.path));
+for(const field of ["matched","approvedExceptions","originalGitFallback","blocking"])out[field].sort((a,b)=>a.path.localeCompare(b.path));
 out.missingOptional.sort();
 mkdirSync("artifacts/v2-final-source-review",{recursive:true});
 writeFileSync("artifacts/v2-final-source-review/public-text-parity.json",JSON.stringify(out,null,2));
-console.log("V2_FINAL_PUBLIC_TEXT_RESULT",JSON.stringify({configuredEntries:out.configuredEntries,matched:out.matched.length,approvedExceptions:out.approvedExceptions,missingOptional:out.missingOptional,blocking:out.blocking,gitChangedSources:changedGit,scope:out.note}));
+console.log("V2_FINAL_PUBLIC_TEXT_RESULT",JSON.stringify({configuredEntries:out.configuredEntries,matched:out.matched.length,approvedExceptions:out.approvedExceptions,originalGitFallback:out.originalGitFallback,missingOptional:out.missingOptional,blocking:out.blocking,gitChangedSources:changedGit,scope:out.note}));
 assert.equal(out.blocking.length,0,"Unresolved public text parity; hold candidate");
-assert.equal(out.matched.length+out.approvedExceptions.length+out.missingOptional.length,paths.length);
+assert.equal(out.matched.length+out.approvedExceptions.length+out.originalGitFallback.length+out.missingOptional.length,paths.length);
 assert.equal(out.approvedExceptions.length,2);

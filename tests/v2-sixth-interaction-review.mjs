@@ -26,7 +26,7 @@ const fixture=async function(event){
  try{
   check(executions===1&&report.initialHands.every(n=>n===4),"Native deal or fixture count incorrect");
   check(game.players.length===4,"Expected 2v2");
-  const actor=game.players.find(p=>p.side!==game.me.side), mate=game.players.find(p=>p!==actor&&p.side===actor.side);
+  const actor=report.profile==="gospel"?game.players.find(p=>p.side!==game.me.side):game.me, mate=game.players.find(p=>p!==actor&&p.side===actor.side);
   check(actor&&mate,"Missing native players");event.player=actor;_status.currentPhase=actor;
   if(report.profile==="gospel"){
    const recipient=game.me;
@@ -75,34 +75,46 @@ const fixture=async function(event){
    await run("absolution-gospel-normal-transfer",()=>test(false));
    await run("absolution-gospel-same-card-overflow",()=>test(true));
   }else{
-   await run("bard-rhapsody-concerto-native-order",async()=>{
+   const pay=report.profile==="bard-pay";
+   await run(pay?"bard-rhapsody-concerto-native-pay":"bard-rhapsody-concerto-native-decline",async()=>{
     const holder=mate, foes=game.players.filter(p=>p.side!==actor.side);
+    check(actor===game.me&&actor.name==="yinYouShiRen","Actual native local Bard required");
     check(foes.length===2,"Two legal opponents required");
-    actor.addSkill(["chenLunXieZouQu","lingGan","jinJiShiPian","yongHengQiuTuXingTai"]);
+    check(actor.hasSkill("chenLunXieZouQu")&&actor.hasSkill("jinJiShiPian"),"Native Bard skills missing");
     if(actor.isHengZhi())await actor.chongZhi();
     await mark(actor,"lingGan",0);await clean(actor);for(const f of foes)await clean(f);
-    // Select a controlled same-element set of real cards from the native card pile;
-    // never construct cards, replace skill functions, or fabricate a choice result.
-    const cards=[...ui.cardPile.childNodes].filter(c=>get.type(c)==="gongJi"&&Number(get.value(c,actor))<6);
+    // Fixture arranges actual native deck cards only. The player, skills and UI
+    // are native. No synthetic choices, AI modification or rule monkeypatch.
+    const cards=[...ui.cardPile.childNodes].filter(c=>get.type(c)==="gongJi");
     const groups=new Map();for(const c of cards){const x=get.xiBie(c);if(x){if(!groups.has(x))groups.set(x,[]);groups.get(x).push(c);}}
-    const pair=[...groups.values()].find(cs=>cs.length>=2);
-    check(pair,"No legal low-value same-element pair in native deck");
-    const other=[...ui.cardPile.childNodes].find(c=>c!==pair[0]&&c!==pair[1]);
+    const pair=[...groups.values()].find(cs=>cs.length>=2)?.slice(0,2);
+    check(pair,"No legal same-element attack-card pair in native deck");
+    const other=[...ui.cardPile.childNodes].find(c=>!pair.includes(c));
     check(other&&actor.getHandcardLimit()>=3,"Three real cards needed for option one");
-    await actor.gain([pair[0],pair[1],other],"gain2");check(actor.countCards("h")===3,"Native three-card setup failed");
+    await actor.gain([...pair,other],"gain2");check(actor.countCards("h")===3,"Native three-card setup failed");
+    check(pair[0].cardid!==pair[1].cardid&&pair.every(c=>actor.getCards("h").includes(c)),"Distinct real payment cards required");
     holder.addSkill("yongHengYueZhang");await mark(holder,"yongHengYueZhang",1);
     holder.storage.yongHengYueZhang_player=actor;actor.storage.yongHengYueZhang_target=holder;
+    globalThis.__v2BardChoice={pay,pair,foes,actions:[],targetConfirmed:false,costConfirmed:false};
     const start=game.getGlobalHistory("everything").length;
     await hook("phase","phaseBegin",holder);
     const history=game.getGlobalHistory("everything").slice(start);
     const triggered=history.filter(e=>["yongHengYueZhang_jiAngKuangXiangQu","chenLunXieZouQu","jinJiShiPian"].includes(e.name)).map(e=>({name:e.name,player:e.player?.name}));
     const damage=history.filter(e=>e.name==="damage"&&e.source===actor&&foes.includes(e.player)).map(e=>({target:e.player.name,playerId:e.player.playerid,num:e.num,spell:e.faShu===true}));
     const payments=history.filter(e=>e.name==="discard"&&e.player===actor&&e.cards?.length===2).map(e=>({ids:e.cards.map(c=>c.cardid),elements:e.cards.map(c=>get.xiBie(c))}));
-    const result={triggered,damage,payments,inspiration:actor.countZhiShiWu("lingGan"),hand:actor.countCards("h"),holderMark:holder.countZhiShiWu("yongHengYueZhang"),linkRemoved:!actor.storage.yongHengYueZhang_target,distinctVictims:new Set(damage.map(d=>d.playerId)).size};
+    const choices=globalThis.__v2BardChoice;
+    const result={profile:report.profile,actor:actor.name,triggered,damage,payments,expectedPair:pair.map(c=>c.cardid),paymentPosition:pair.map(c=>get.position(c,true)),inspiration:actor.countZhiShiWu("lingGan"),hand:actor.countCards("h"),holderMark:holder.countZhiShiWu("yongHengYueZhang"),linkRemoved:!actor.storage.yongHengYueZhang_target,distinctVictims:new Set(damage.map(d=>d.playerId)).size,actions:choices.actions,targetConfirmed:choices.targetConfirmed,costConfirmed:choices.costConfirmed};
     const c=triggered.findIndex(e=>e.name==="chenLunXieZouQu"),j=triggered.findIndex(e=>e.name==="jinJiShiPian");
-    check(c>=0&&j>c&&triggered.filter(e=>e.name==="jinJiShiPian").length===1,"Expected concerto before a single later movement settlement "+JSON.stringify(result));
+    check(result.targetConfirmed&&result.costConfirmed,"Native target and cost UI must both be exercised "+JSON.stringify(result));
+    check(j>=0&&triggered.filter(e=>e.name==="jinJiShiPian").length===1&&result.holderMark===0&&result.linkRemoved,"Exactly one later movement settlement and link removal required "+JSON.stringify(result));
     check(damage.length===2&&result.distinctVictims===2&&damage.every(d=>d.num===1&&d.spell),"Expected two native enemy spell damage events "+JSON.stringify(result));
-    check(payments.length===1&&payments[0].elements[0]===payments[0].elements[1]&&result.inspiration===2&&result.hand===1&&result.holderMark===0&&result.linkRemoved,"Native payment/mark/link mismatch "+JSON.stringify(result));
+    if(pay){
+     check(c>=0&&j>c&&triggered.filter(e=>e.name==="chenLunXieZouQu").length===1,"Expected concerto before a single later movement settlement "+JSON.stringify(result));
+     check(payments.length===1&&payments[0].elements[0]===payments[0].elements[1]&&JSON.stringify(payments[0].ids.slice().sort())===JSON.stringify(result.expectedPair.slice().sort())&&result.paymentPosition.every(x=>x==="d")&&result.inspiration===2&&result.hand===1,"Native exact card payment/mark mismatch "+JSON.stringify(result));
+    }else{
+     check(c<0&&payments.length===0&&result.paymentPosition.every(x=>x==="h")&&result.inspiration===1&&result.hand===3,"Native decline must not consume cards or resolve concerto; movement still resolves once "+JSON.stringify(result));
+    }
+    globalThis.__v2BardChoice=null;
     return result;
    });
   }
@@ -115,8 +127,8 @@ const fixture=async function(event){
 // Its response is never persisted or released.
 const profile=process.env.V2_SIXTH_PROFILE;
 const injected=runtime.replace(anchor,profile==="gospel"?"game.gameDraw(firstChoose);\n            lib.onphase.push(function v2GospelReview(){lib.onphase.remove(v2GospelReview);game.createEvent('v2NativeSettlementFixture',false).setContent("+fixture.toString()+");});\n            game.phaseLoop(firstChoose);":"game.gameDraw(firstChoose);\n            game.createEvent('v2NativeSettlementFixture',false).setContent("+fixture.toString()+");\n            game.phaseLoop(firstChoose);");
-assert.ok(["gospel","bard"].includes(profile));
-const dir="artifacts/v2-sixth-"+profile;
+assert.ok(["gospel","bard-pay","bard-decline"].includes(profile));
+const dir="artifacts/"+(profile==="gospel"?"v2-sixth-gospel":"v2-seventh-"+profile);
 mkdirSync(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 const ctx=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:"block"});
@@ -141,12 +153,23 @@ try{
  await page.goto(base,{waitUntil:"domcontentloaded",timeout:60000});
  const skip=page.getByText("跳过向导",{exact:true}).filter({visible:true});
  await skip.waitFor({state:"visible",timeout:90000});
- await page.evaluate(async()=>{const {game}=await import("/noname.js");game.saveConfig("versus_mode","two","xingBei");game.saveConfig("choose_number",3,"xingBei");});
+ await page.evaluate(async(p)=>{const {game}=await import("/noname.js");game.saveConfig("versus_mode","two","xingBei");game.saveConfig("choose_number",3,"xingBei");if(p!=="gospel"){game.saveConfig("free_choose",true,"xingBei");game.saveConfig("auto_confirm",false);}},profile);
  const choose=page.getByText("选择角色",{exact:true}).filter({visible:true});
  await skip.click();
  await choose.waitFor({state:"visible",timeout:45000});
  const selectable=page.locator(".dialog .button.selectable").filter({visible:true}).first();
- await selectable.waitFor({state:"visible",timeout:15000});await selectable.click();
+ await selectable.waitFor({state:"visible",timeout:15000});
+ if(profile==="gospel")await selectable.click();
+ else{
+  const bardPresent=()=>page.evaluate(async()=>{const {_status}=await import("/noname.js");return !!_status.event?.dialog?.buttons?.some(b=>b.link==="yinYouShiRen"&&b.classList.contains("selectable"));});
+  if(!await bardPresent()){
+   const free=page.getByText("自由选角",{exact:true}).filter({visible:true});
+   await free.waitFor({state:"visible",timeout:30000});await page.waitForFunction(()=>[...document.querySelectorAll(".control")].some(n=>n.textContent.trim()==="自由选角"&&!n.classList.contains("disabled")),{},{timeout:30000});
+   await free.click();
+  }
+  await page.waitForFunction(async()=>{const {_status}=await import("/noname.js");return !!_status.event?.dialog?.buttons?.some(b=>b.link==="yinYouShiRen"&&b.classList.contains("selectable"));},{},{timeout:30000});
+  await page.evaluate(async()=>{const {ui,_status}=await import("/noname.js");const b=_status.event.dialog.buttons.find(b=>b.link==="yinYouShiRen"&&b.classList.contains("selectable"));ui.click.button.call(b);if(ui.selected.buttons.includes(b)&&ui.confirm?.str?.includes("o"))ui.click.ok();});
+ }
  await page.waitForTimeout(1500);
  const state=await page.evaluate(async()=>{const {game,_status}=await import("/noname.js");return {name:_status.event?.name,initialized:game.players.every(p=>!!p.name)};});
  if(state.name==="chooseButton"&&!state.initialized){const confirm=page.locator(".control").getByText("确定",{exact:true}).filter({visible:true});if(await confirm.count()===1&&await confirm.isVisible())await confirm.click({timeout:3000});}
@@ -161,6 +184,36 @@ try{
     if(!ui.selected.cards.includes(card))ui.click.card.call(card);
     if(ui.selected.cards.includes(card)&&ui.confirm?.str?.includes("o"))ui.click.ok();
     globalThis.__v2OverflowSelection={card:card.cardid,event:e.name,selected:true};return {selected:card.cardid};
+   }
+   const choice=globalThis.__v2BardChoice;
+   if(choice&&e?.player===game.me){
+    const chain=[];let p=e;
+    for(let i=0;p&&i<14;i++,p=p.parent)chain.push({name:p.name,skill:p.skill});
+    const prompt=typeof e.prompt==="string"?e.prompt:"";
+    if(e.name==="chooseTarget"&&(chain.some(x=>x.name==="yongHengYueZhang_jiAngKuangXiangQu")||prompt.includes("对2名目标对手各造成1点法术伤害"))){
+     if(!choice.targetConfirmed){
+      const next=choice.foes.find(t=>t.classList.contains("selectable")&&!ui.selected.targets.includes(t));
+      if(next){ui.click.target.call(next);choice.actions.push({action:"target",id:next.playerid});}
+      if(ui.selected.targets.length===2&&choice.foes.every(t=>ui.selected.targets.includes(t))&&ui.confirm?.str?.includes("o")){
+       choice.targetConfirmed=true;choice.actions.push({action:"confirm-targets",ids:ui.selected.targets.map(t=>t.playerid),chain,prompt});ui.click.ok();
+      }
+     }
+     return {event:e.name,kind:"rhapsody-targets"};
+    }
+    if(e.name==="chooseCard"&&(chain.some(x=>x.name==="chenLunXieZouQu"||x.skill==="chenLunXieZouQu")||prompt.includes("沉沦协奏曲"))){
+     if(!choice.costConfirmed){
+      if(choice.pay){
+       const next=choice.pair.find(c=>c.classList.contains("selectable")&&!ui.selected.cards.includes(c));
+       if(next){ui.click.card.call(next);choice.actions.push({action:"card",id:next.cardid});}
+       if(ui.selected.cards.length===2&&choice.pair.every(c=>ui.selected.cards.includes(c))&&ui.confirm?.str?.includes("o")){
+        choice.costConfirmed=true;choice.actions.push({action:"pay",ids:ui.selected.cards.map(c=>c.cardid),chain,prompt});ui.click.ok();
+       }
+      }else if(ui.confirm?.str?.includes("c")){
+       choice.costConfirmed=true;choice.actions.push({action:"decline",chain,prompt});ui.click.cancel();
+      }
+     }
+     return {event:e.name,kind:"concerto-cost",pay:choice.pay};
+    }
    }
    return {event:e?.name,overflow:e?.baoPai===true};
   });
