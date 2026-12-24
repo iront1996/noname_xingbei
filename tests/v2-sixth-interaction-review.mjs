@@ -64,6 +64,10 @@ const fixture=async function(event){
     const entered=cardMoves.filter(m=>m.kind==="enter").map(m=>m.zone).filter((zone,index,all)=>index===0||zone!==all[index-1]);
     const copies=[...game.players.flatMap(p=>p.getCards("h")),...ui.discardPile.childNodes].filter(c=>c.cardid===drawn.cardid).length;
     const result={overflow,card:drawn.cardid,position:get.position(drawn,true),recorded:actor.storage.fuYinCard===drawn,recipientHas:recipient.getCards("h").includes(drawn),actorHas:actor.getCards("h").includes(drawn),piety:actor.countZhiShiWu("daZuiQianCheng"),actorHealing:actor.zhiLiao,movements,cardMoves,entered,copies,overflowChoice:globalThis.__v2OverflowSelection||null,relatedMoraleEvents:history.filter(e=>e.name==="changeShiQi"&&e.num<0).length,beforeMorale,afterMorale:{red:game.hongShiQi,blue:game.lanShiQi},nativeGains:nativeGains.map(e=>({name:e.name,player:e.player?.name,cards:e.cards?.map(c=>c.cardid)||[]}))};
+    result.actorName=actor.name;result.mateName=mate.name;result.recipientName=recipient.name;result.actorSkills=actor.getSkills();
+    result.healingEvents=history.filter(e=>e.name==="changeZhiLiao").map(e=>({name:e.name,num:e.num,player:e.player?.name,source:e.source?.name,actor:e.player===actor,parentChain:Array.from({length:5},(_,i)=>{const x=e.getParent?.(i+1);return x?{name:x.name,skill:x.skill,player:x.player?.name}:null;}).filter(Boolean)}));
+    result.nativeTriggerEvents=history.filter(e=>e.name==="trigger"||e.name==="useSkill").map(e=>({name:e.name,skill:e.skill,player:e.player?.name}));
+    console.log("V2_GOSPEL_HEAL_DIAGNOSTIC",JSON.stringify({overflow,actor:result.actorName,actorSkills:result.actorSkills,mate:result.mateName,recipient:result.recipientName,actorHealing:result.actorHealing,healingEvents:result.healingEvents,nativeTriggerEvents:result.nativeTriggerEvents}));
     globalThis.__v2OverflowCard=null;
     check(result.recorded&&result.piety===1&&result.actorHealing===0&&!result.actorHas,"Native Gospel/absolution settlement mismatch "+JSON.stringify(result));
     check(result.copies===1&&entered.filter(z=>z==="recipient").length===1&&!entered.includes("actor")&&!entered.includes("other")&&movements.filter(e=>e.name==="discard"&&e.fromMate).length===1&&!movements.some(e=>e.name==="gain"&&e.actor),"Exact native card conservation/transfer violation "+JSON.stringify(result));
@@ -148,7 +152,7 @@ try{
  const page=await ctx.newPage();
  page.on("dialog",d=>/GPL|开源声明|触屏|触摸/.test(d.message())?d.accept():d.dismiss());
  page.on("pageerror",e=>{errors.push({message:String(e),stack:e.stack});console.log("V2_NATIVE_PAGEERROR",String(e));});
- page.on("console",m=>{if(m.text().startsWith("V2_NATIVE_SETTLEMENT_CASE")||/百年战争·纷争|扩展资源准备失败/.test(m.text()))console.log("V2_BROWSER",m.text().slice(0,2000));});
+ page.on("console",m=>{if(m.text().startsWith("V2_GOSPEL_HEAL_DIAGNOSTIC")||m.text().startsWith("V2_NATIVE_SETTLEMENT_CASE")||/百年战争·纷争|扩展资源准备失败/.test(m.text()))console.log("V2_BROWSER",m.text().slice(0,2000));});
  page.on("requestfailed",req=>{if(decodeURIComponent(req.url()).includes("百年战争·纷争")&&!/\.(mp3|ogg|wav)$/i.test(req.url()))console.log("V2_EXTENSION_REQUEST_FAILED",req.url(),req.failure()?.errorText);});
  await page.goto(base,{waitUntil:"domcontentloaded",timeout:60000});
  const skip=page.getByText("跳过向导",{exact:true}).filter({visible:true});

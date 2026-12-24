@@ -11,6 +11,7 @@ import {createHash} from "node:crypto";
 import {expectedXingBeiInitOverlay} from "../tools/v2-xingbei-init-overlay.mjs";
 import {isEligiblePublicPath} from "../tools/v2-gameplay-sync-policy.mjs";
 const cReview=JSON.parse(readFileSync("ops/v2-174-resource-compat-review-20261225.json","utf8")).approvedCaseRepair;
+const buildOnly=JSON.parse(readFileSync("ops/v2-174-gameplay-final-review-20261225.json","utf8")).developmentOnly;
 const caseApprovals=new Map([[cReview.path,{oldSha:cReview.oldSha256,oldLine:cReview.oldLine,newLine:cReview.newLine}],[cReview.assetDeclaration.path,{oldSha:cReview.assetDeclaration.previousSha256,oldLine:cReview.assetDeclaration.oldLine,newLine:cReview.assetDeclaration.newLine}]]);
 const manifest=JSON.parse(readFileSync("ops/v2-official-publication.json","utf8"));
 const reviewed=JSON.parse(readFileSync("ops/v2-174-approved-review-inventory.json","utf8"));
@@ -58,13 +59,19 @@ async function pinnedMetadata(path){
  assert.match(src,/"version"\s*:\s*"2\.28"/,"Unexpected original metadata version");
  return {bytes,entry:{path,repository:"RancherJie/noname_xingbei_extension",commit:extensionGitCommit,gitBlob:blobSha(bytes),sha256:sha(bytes),version:"2.28"}};
 }
-const out={source:orig,upstream:reviewed.upstream,configuredEntries:declared.size,gitChangedSources:changedGit,matched:[],approvedExceptions:[],originalGitFallback:[],missingOptional:[],blocking:[],note:"Scope is explicit published text inventory, all reviewed 1.7.4 source and two V2 overlays, with two exact upstream Git metadata files separately classified if the official public website returns 404. Not complete resource/playback or all-file parity."};
+const out={source:orig,upstream:reviewed.upstream,configuredEntries:declared.size,gitChangedSources:changedGit,matched:[],approvedExceptions:[],originalGitFallback:[],missingOptional:[],buildOnlyHead:[],blocking:[],note:"Scope is explicit published text inventory, all reviewed 1.7.4 source and two V2 overlays, with two exact upstream Git metadata files separately classified if the official public website returns 404. Not complete resource/playback or all-file parity."};
 const pinned=new Map(reviewed.source.map(s=>[s.path,s.sha256]));
 const paths=[...declared];
 let cursor=0;
 async function check([p,required]){
  try{
   const url=orig+p.split("/").map(encodeURIComponent).join("/")+"?v2_final_review="+reviewed.upstream.slice(0,12);
+  if(p===buildOnly.path){
+   const local=readFileSync(p);assert.equal(blobSha(local),buildOnly.candidateBlob);assert.match(local.toString("utf8"),/^#!\/usr\/bin\/env -S deno run/);
+   assert.ok(!readFileSync("game/source.js","utf8").includes(p),"Build tool entered runtime source inventory");
+   const response=await fetch(url,{method:"HEAD",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(30000)});assert.equal(response.status,200);
+   out.buildOnlyHead.push({path:p,status:response.status,mime:response.headers.get("content-type"),contentLength:response.headers.get("content-length"),candidateGitBlob:buildOnly.candidateBlob,originalGitBlob:buildOnly.originalGitBlob,bodyDownloaded:false,reason:buildOnly.reason});return;
+  }
   const r=await fetch(url,{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(30000)});
   assert.ok(!/^(audio|video)\//i.test(r.headers.get("content-type")||""),"Unexpected media response");
   if(originalMetadata.has(p)){
@@ -116,7 +123,7 @@ for(const field of ["matched","approvedExceptions","originalGitFallback","blocki
 out.missingOptional.sort();
 mkdirSync("artifacts/v2-gameplay-public-text",{recursive:true});
 writeFileSync("artifacts/v2-gameplay-public-text/public-text-parity.json",JSON.stringify(out,null,2));
-console.log("V2_GAMEPLAY_PUBLIC_TEXT_RESULT",JSON.stringify({configuredEntries:out.configuredEntries,matched:out.matched.length,approvedExceptions:out.approvedExceptions,originalGitFallback:out.originalGitFallback,missingOptional:out.missingOptional,blocking:out.blocking,gitChangedSources:changedGit,scope:out.note}));
+console.log("V2_GAMEPLAY_PUBLIC_TEXT_RESULT",JSON.stringify({configuredEntries:out.configuredEntries,matched:out.matched.length,approvedExceptions:out.approvedExceptions,originalGitFallback:out.originalGitFallback,missingOptional:out.missingOptional,buildOnlyHead:out.buildOnlyHead,blocking:out.blocking,gitChangedSources:changedGit,scope:out.note}));
 assert.equal(out.blocking.length,0,"Unresolved public text parity; hold candidate");
-assert.equal(out.matched.length+out.approvedExceptions.length+out.originalGitFallback.length+out.missingOptional.length,paths.length);
-assert.equal(out.approvedExceptions.length,4);
+assert.equal(out.matched.length+out.approvedExceptions.length+out.originalGitFallback.length+out.missingOptional.length+out.buildOnlyHead.length,paths.length);
+assert.equal(out.approvedExceptions.length,4);assert.equal(out.buildOnlyHead.length,1);
