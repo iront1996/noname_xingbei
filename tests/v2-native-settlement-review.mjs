@@ -15,7 +15,8 @@ const anchor="game.gameDraw(firstChoose);\n            game.phaseLoop(firstChoos
 assert.equal(runtime.split(anchor).length,2,"Native startup anchor drift");
 const fixture=async function(event){
  const {game,lib}=await import("/noname.js");
- const report=globalThis.__v2NativeSettlementReview={finished:false,initialHands:game.players.map(p=>p._start_cards?.length??null),cases:[]};
+ const executions=globalThis.__v2NativeSettlementExecutions=(globalThis.__v2NativeSettlementExecutions||0)+1;
+ const report=globalThis.__v2NativeSettlementReview={executions,finished:false,initialHands:game.players.map(p=>p._start_cards?.length??null),cases:[]};
  const check=(value,label)=>{if(!value)throw Error(label);};
  const run=async(name,fn)=>{
   const entry={name,pass:false};report.cases.push(entry);
@@ -23,11 +24,12 @@ const fixture=async function(event){
   console.log("V2_NATIVE_SETTLEMENT_CASE",JSON.stringify(entry));
  };
  try{
+  check(executions===1,"Fixture executed more than once");
   check(game.players.length===4&&report.initialHands.every(n=>n===4),"Initial native deal not observed");
   const actor=game.players.find(p=>p!==game.me&&p.side===game.me.side);
   const enemy=game.players.find(p=>p.side!==actor.side);
   check(actor&&enemy,"No real fixture players");
-  const mark=async(p,k,n)=>{const change=p.setZhiShiWu(k,n);if(change)await change;check(p.countZhiShiWu(k)===n,"Set fixture mark "+k);};
+  const mark=async(p,k,n)=>{const change=p.setZhiShiWu(k,n);if(change)await change;check(p.countZhiShiWu(k)===n,"Set fixture mark "+k+" wanted="+n+" actual="+p.countZhiShiWu(k)+" owned="+p.hasSkill(k));};
   const hook=async(name,trigger,player)=>{
    const x=game.createEvent(name,false);x.player=player;
    x.setContent(async function(event){const y=event.trigger(trigger);if(y)await y;});
@@ -35,7 +37,7 @@ const fixture=async function(event){
   };
   await run("taunt-native-use-and-cleanup",async()=>{
    check(typeof lib.skill.san_tiaoXin?.content==="function","Taunt absent");
-   actor.addSkill("san_tiaoXin");
+   actor.addSkill(["san_tiaoXin","nuQi","zhiXing"]);
    await mark(actor,"nuQi",1);await mark(actor,"zhiXing",0);
    check(!game.players.some(p=>p.side!==actor.side&&p.hasZhiShiWu("san_tiaoXinX")),"Unexpected pre-existing taunt");
    check(lib.skill.san_tiaoXin.filter(event,actor)&&lib.skill.san_tiaoXin.filterTarget(null,actor,enemy),"Taunt not legal for fixture");
@@ -48,18 +50,18 @@ const fixture=async function(event){
    const cleanup={mark:enemy.countZhiShiWu("san_tiaoXinX"),skill:enemy.hasSkill("san_tiaoXinX")};
    check(cleanup.mark===0&&!cleanup.skill,"Taunt did not clean up");
    if(enemy.hasSkill("san_tiaoXinX_xianZhi"))enemy.removeSkill("san_tiaoXinX_xianZhi");
-   actor.removeSkill("san_tiaoXin");
+   actor.removeSkill(["san_tiaoXin","nuQi","zhiXing"]);
    return {settled,actionRestriction:true,cleanup};
   });
   await run("wave-native-basic-effect-hook",async()=>{
    check(typeof lib.skill.boYongZhiLi?.content==="function","Wave absent");
-   actor.addSkill("boYongZhiLi");await mark(actor,"lingYong",0);
+   actor.addSkill(["boYongZhiLi","lingYong"]);await mark(actor,"lingYong",0);
    await hook("v2FixtureBasicEffect","otherJiChuXiaoGuo",enemy);
    const first=actor.countZhiShiWu("lingYong");
    await hook("v2FixtureBasicEffect","otherJiChuXiaoGuo",enemy);
    const second=actor.countZhiShiWu("lingYong");
    check(first===1&&second===2,"Wave native mark settlement mismatch: "+first+","+second);
-   actor.removeSkill("boYongZhiLi");
+   actor.removeSkill(["boYongZhiLi","lingYong"]);
    return {before:0,afterFirst:first,afterSecond:second,scope:"actual trigger dispatch; not a complete elemental card chain"};
   });
   await run("bard-native-spell-damage",async()=>{
@@ -114,7 +116,8 @@ try{
  if(state.name==="chooseButton"&&!state.initialized){const confirm=page.locator(".control").getByText("确定",{exact:true}).filter({visible:true});if(await confirm.count()===1&&await confirm.isVisible())await confirm.click({timeout:3000});}
  try{await page.waitForFunction(()=>globalThis.__v2NativeSettlementReview?.finished===true,undefined,{timeout:90000});}
  finally{report=await page.evaluate(()=>globalThis.__v2NativeSettlementReview??null);}
- assert.equal(routeHits,1,"Fixture route did not execute exactly once");
+ assert.ok(routeHits>=1,"Fixture runtime response not served");
+ assert.equal(report?.executions,1,"Exactly one native fixture execution required; duplicate source reads are not duplicate events");
  assert.equal(errors.length,0,"Native page error");
  assert.equal(report?.finished,true,"Native fixture incomplete");
  assert.equal(report.fatal,undefined,"Native fixture fatal: "+JSON.stringify(report.fatal));

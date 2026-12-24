@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF_NAME" = integration/v2-174-comics-review-20261224
-          test "$(git rev-parse HEAD^)" = 9a1b762310ca700311aa11075b25e2b318723031
+          test "$(git rev-parse HEAD^)" = 536a501daa6bceb7c622e0374feabe0aeb9591f4
           test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
           test "$(git ls-remote origin refs/heads/backup/v2-before-update-20261224-caa9360ad9b5 | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
           test "$(git rev-parse 'caa9360ad9b575eb2bb5f23245c7a7e39525f13f^{tree}')" = 28507d965aeb7b3ad1e17ef8016d28137f1ae0e0
