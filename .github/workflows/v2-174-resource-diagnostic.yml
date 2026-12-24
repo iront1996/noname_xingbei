@@ -1,0 +1,63 @@
+name: V2 1.7.4 pre-release resource diagnostic (NO RELEASE)
+on:
+  push:
+    branches:
+      - integration/v2-174-resource-repair-20261224
+permissions:
+  contents: read
+concurrency:
+  group: v2-174-resource-repair-20261224
+  cancel-in-progress: false
+jobs:
+  classify:
+    if: github.repository == 'iront1996/noname_xingbei' && contains(github.event.head_commit.message, '[v2-resource-diagnostic]')
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify distinct diagnostic branch and permanent baseline
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = integration/v2-174-resource-repair-20261224
+          test "$(git rev-parse HEAD^)" = 71d089d7c6a5e6e9fb9d65a04d427dfa7b4c79b1
+          test "$(git ls-remote origin refs/heads/integration/v2-174-release-candidate-20261224 | cut -f1)" = 71d089d7c6a5e6e9fb9d65a04d427dfa7b4c79b1
+          test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
+          test "$(git ls-remote origin refs/heads/backup/v2-before-update-20261224-caa9360ad9b5 | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
+          test "$(git rev-parse 'caa9360ad9b575eb2bb5f23245c7a7e39525f13f^{tree}')" = 28507d965aeb7b3ad1e17ef8016d28137f1ae0e0
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei.git refs/heads/master | cut -f1)" = f743f46788d01ff45c549f468d28e859316e5725
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei_extension.git refs/heads/master | cut -f1)" = d3e8c4b8bbca6db89d4a8b57c2dfe7e7b20fb7cf
+      - name: Read exact previous failure report
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-committed-final-acceptance
+          run-id: 51570669114
+          github-token: ${{ github.token }}
+          path: /tmp/v2-prior-acceptance
+      - name: Parse all 12 literal manifests and classify published resource references
+        run: |
+          node --check tools/v2-174-resource-declarations.mjs
+          node --check tools/v2-174-resource-audit.mjs
+          node tools/v2-174-resource-audit.mjs
+      - name: Confirm no tracked runtime files or protected refs changed
+        if: always()
+        run: |
+          set -euo pipefail
+          test -z "$(git status --porcelain --untracked-files=no)"
+          test "$(git ls-remote origin refs/heads/integration/v2-174-release-candidate-20261224 | cut -f1)" = 71d089d7c6a5e6e9fb9d65a04d427dfa7b4c79b1
+          test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
+          test "$(git ls-remote origin refs/heads/backup/v2-before-update-20261224-caa9360ad9b5 | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-resource-classification
+          path: artifacts/v2-resource-audit/
+          if-no-files-found: error
