@@ -27,13 +27,13 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF_NAME" = integration/v2-174-comics-review-20261224
-          test "$(git rev-parse HEAD^)" = 13070428e09299c8c180b98e6eff52b0dcf98840
+          test "$(git rev-parse HEAD^)" = 3b1238824e1d6f79f022502f26221f0d0cb18b6d
           test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
           test "$(git ls-remote origin refs/heads/backup/v2-before-update-20261224-caa9360ad9b5 | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
           test "$(git rev-parse 'caa9360ad9b575eb2bb5f23245c7a7e39525f13f^{tree}')" = 28507d965aeb7b3ad1e17ef8016d28137f1ae0e0
           test "$(git ls-remote https://github.com/RancherJie/noname_xingbei.git refs/heads/master | cut -f1)" = f743f46788d01ff45c549f468d28e859316e5725
           test -z "$(git diff --name-only HEAD^ HEAD -- character/ card/ game/ mode/ noname/ extension/ ops/ tools/ audio/ image/)"
-          node --check tests/v2-lifecycle-trace.mjs
+          node --check tests/v2-lifecycle-feasibility.mjs
       - name: Install disposable Chromium
         run: |
           mkdir -p /tmp/v2-playwright
@@ -49,8 +49,11 @@ jobs:
             sleep 1
           done
           exit 1
-      - name: Observe original and existing review base startup without changing gameplay
-        run: node tests/v2-lifecycle-trace.mjs
+      - name: Test disposable original-default initialization only on the existing V2 review base
+        run: node tests/v2-lifecycle-feasibility.mjs
+      - name: Confirm temporary runtime source was restored
+        if: always()
+        run: test -z "$(git diff --name-only -- mode/xingBei.js)"
       - name: Stop isolated server
         if: always()
         run: test ! -f /tmp/v2-lifecycle-http.pid || kill "$(cat /tmp/v2-lifecycle-http.pid)" || true
@@ -58,8 +61,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: v2-lifecycle-diagnostic
-          path: artifacts/v2-lifecycle/
+          name: v2-lifecycle-feasibility
+          path: artifacts/v2-lifecycle-feasibility/
           if-no-files-found: warn
   build-and-review:
     if: github.repository == 'iront1996/noname_xingbei' && !contains(github.event.head_commit.message, '[v2-lifecycle-diagnostic-only]')
