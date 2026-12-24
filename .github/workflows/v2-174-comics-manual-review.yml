@@ -34,10 +34,11 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF_NAME" = "$REVIEW"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "57d1314a8d791ad2b2597b5ac684de022f9f0d98"
-          test "$(git rev-parse HEAD^^)" = "96c9c08326f29c718f9c398d6daa523d4004d11b"
-          test "$(git rev-parse HEAD^^^)" = "1f6b61cdc61755aa19597371fcd5f1a24f65e9a5"
-          test "$(git rev-parse HEAD^^^^)" = "$BASE"
+          test "$(git rev-parse HEAD^)" = "056ad9e76e4068a1883af5a67ff6fb98e76d55e7"
+          test "$(git rev-parse HEAD^^)" = "57d1314a8d791ad2b2597b5ac684de022f9f0d98"
+          test "$(git rev-parse HEAD^^^)" = "96c9c08326f29c718f9c398d6daa523d4004d11b"
+          test "$(git rev-parse HEAD^^^^)" = "1f6b61cdc61755aa19597371fcd5f1a24f65e9a5"
+          test "$(git rev-parse HEAD^^^^^)" = "$BASE"
           test "$(git rev-parse "$BASE^{tree}")" = "$BASE_TREE"
           test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = "$BASE"
           test "$(git ls-remote origin "refs/heads/$BACKUP" | cut -f1)" = "$BASE"
@@ -116,6 +117,7 @@ jobs:
           }
           writeFileSync("/tmp/v2-174-review/high-risk-per-file.json",JSON.stringify({base,head:run("rev-parse","HEAD").trim(),note:"Pattern counts are triage only; no source is declared safe by this inventory.",files:evidence},null,2));
           console.log("V2_174_RISK_INVENTORY",JSON.stringify({textFiles:evidence.length,manualReview:true}));
+          for (const item of evidence) console.log("V2_174_RISK_FILE",JSON.stringify(item));
           NODE
       - name: Recheck exact published bytes including all required comics and risk evidence
         run: |
@@ -156,7 +158,7 @@ jobs:
         run: node tests/v2-original-ui-chromium.mjs
       - name: Complete twelve-extension official UI regression
         run: node tests/v2-live-original-ui-regression.mjs
-      - name: Native desktop and mobile comics directory reader zoom navigation and return
+      - name: Compare official and candidate native desktop and mobile comics flows with exact exception stacks
         if: ${{ !cancelled() && steps.loopback.outcome == 'success' }}
         run: node tests/v2-174-comics-chromium.mjs
       - name: Seal tested candidate for isolated review only
