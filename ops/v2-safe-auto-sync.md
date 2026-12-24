@@ -8,7 +8,7 @@ GitHub `master`, any other V1/V3/V4/V5/V6/M2 branch, Cloudflare configuration or
 - Original source: `RancherJie/noname_xingbei` `master`.
 - Original published UI: `https://rancherjie.github.io/noname_xingbei/`.
 - Published resource allowlist and 11 extensions: `ops/v2-official-publication.json`.
-- V2-specific differences: `mode/connect.js` V2 Hall and image preload.
+- V2-specific differences: `mode/connect.js` V2 Hall and image preload; the exact hash-bound offline mode initialization exception documented below.
 - V2 current original SHA: `ops/v2-sync-state.json`.
 - Runtime inventory includes published original source overlays, current tracked
   WebP/image media and all previously tracked extension runtime files.
@@ -60,3 +60,9 @@ branch push workflow alone does not poll on its own.
 - CI artifacts include `v2-runtime-parity` and `v2-live-ui`.
 - Production branch name: `feature/image-preload-cache`.
 - This pipeline neither starts nor modifies V2 Hall servers.
+
+## Approved V2 mode initialization exception (2026-12-24)
+
+The owner explicitly approved the smallest V2-only compatibility exception after read-only runtime diagnosis and disposable trial (Actions runs 51544211430 and 51545353291). Only `mode/xingBei.js` may differ from its original Git and public website bytes through `tools/v2-xingbei-init-overlay.mjs`. Original SHA-256: `1548ad1e0d0f7d134fa728b9ac5596068a862ec083fd746de64b3eee7f02f4ab`. Before native offline xingBei startup, use the same existing native mode menu definitions, get.copy and game.saveConfig to initialize only absent keys, preserving all saved/custom values and all other modes, including connect. No change to game rules, cards, draw, player creation, damage or extensions is authorized. Original-mode bytes or anchor drift fails closed and must receive a new review; do not automatically rebase this exception. Public source parity requires validating the exact transformed bytes, not ignoring the path. All other source and release gates remain in effect.
+
+Permanent pre-update recovery ref: `backup/v2-before-update-20261224-caa9360ad9b5` (commit `caa9360ad9b575eb2bb5f23245c7a7e39525f13f`, tree `28507d965aeb7b3ad1e17ef8016d28137f1ae0e0`). Never overwrite, delete, rename, force or publish it. The integration review must not advance formal V2; explicit release authorization remains mandatory.

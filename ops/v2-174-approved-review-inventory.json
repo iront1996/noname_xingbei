@@ -1,0 +1,284 @@
+{
+  "referenceRun": 51541692012,
+  "upstream": "f743f46788d01ff45c549f468d28e859316e5725",
+  "source": [
+    {
+      "path": "character/sanBan.js",
+      "sha256": "6b4ec889aabae3a59c58fb099864098dd7001514d6fd9ffbfd81f02c22603076"
+    },
+    {
+      "path": "character/shenZiChuangLin.js",
+      "sha256": "103ad3861a4360a8e52d7e76b0e56a3e883bc8280300aa21e6c6b1baefb73ebd"
+    },
+    {
+      "path": "character/shiZhouNian.js",
+      "sha256": "78293da973caf91b6207a7a245ad4b7c84bf50a3bc144dcd026ca18b5d18e4ba"
+    },
+    {
+      "path": "character/teDian.js",
+      "sha256": "21e7655c32eeac0fdc4952956598e58009ce5c3e90db893cc556069b28699bf0"
+    },
+    {
+      "path": "extension/创世纪/extension.js",
+      "sha256": "300b1f038039ffea4c19dbae161645f2038e7f359098337ff7b2965806409139"
+    },
+    {
+      "path": "extension/创世纪/info.json",
+      "sha256": "7e362860b9779e586d14fb7a436380ee744f7d804665e080c87cb9a3f32836f2"
+    },
+    {
+      "path": "extension/创世纪/package.js",
+      "sha256": "3d2e86a85cff3227ef23dd281d54dda688218b4b5a2e9d08e58726769958f412"
+    },
+    {
+      "path": "extension/十周年-AI优化版/extension.js",
+      "sha256": "b8e034de78072e234baeb35eb380d177a6f910f5fee569cf4e0af9074877a610"
+    },
+    {
+      "path": "extension/十周年-AI优化版/info.json",
+      "sha256": "2d78fdbba9c23c7a9893755ef469bd90ed248435546db75f97fba93e7a7296e1"
+    },
+    {
+      "path": "extension/十周年-AI优化版/package.js",
+      "sha256": "1518939d3e05c30a7d48edc2ab70cf7197ff53ae005f9c836bfbbb58e7ba4868"
+    },
+    {
+      "path": "extension/十周年-噩梦人机/extension.js",
+      "sha256": "66cb8e2f65e8d1edca2d016fa3e7047a4121c16ce34c1f71d620a3bf64380bbf"
+    },
+    {
+      "path": "extension/十周年-噩梦人机/info.json",
+      "sha256": "fcaa1154fdf567442673e8cedd6b43e8071a645df7518b5e0c2e0fe2d136c2d4"
+    },
+    {
+      "path": "extension/十周年-噩梦人机/package.js",
+      "sha256": "00b38a62927f5fed79b7e9ecebe5ce175457575001e987cfebb15fd0ec735d16"
+    },
+    {
+      "path": "extension/宿命挽歌/package.js",
+      "sha256": "8d9a42e26c23ab73b2e9233fedf7a60fb57747ed9514d3fd7e17f31f294c9697"
+    },
+    {
+      "path": "extension/峡谷幻音/extension.js",
+      "sha256": "2a6fae0168b7584a04663234f8977aec3939b1fa169a84c40bef7ab23d847181"
+    },
+    {
+      "path": "extension/峡谷幻音/info.json",
+      "sha256": "4866effcc8f207eeedcd1bb4d1e457bae7ede854dc6a88b8d5e346c2803de66f"
+    },
+    {
+      "path": "extension/峡谷幻音/package.js",
+      "sha256": "d4400a1290e93027e333702034f79df93aae78e27bf355fe250be7c8cb40035b"
+    },
+    {
+      "path": "extension/无名杯UI优化包/extension.js",
+      "sha256": "03f51a8292d0e9467e8872fc50d54ee7e59c77b85edd2b38b9f06b32e81ff7ff"
+    },
+    {
+      "path": "extension/无名杯UI优化包/starry.css",
+      "sha256": "a16955181e6a75ab301c6b04d03e52585f48cef5b30be5b5b86cb99fa68a44cd"
+    },
+    {
+      "path": "extension/电啸龙吟/package.js",
+      "sha256": "51ba051ba90ca55119d1f20435f2cd8a2cb45dcd238381a6a88b6933e8aad8af"
+    },
+    {
+      "path": "extension/百年战争·序章/extension.js",
+      "sha256": "fc9487db240f2f3a60b22913c10876d8abcdd7eda2592769354a8c38647eb84d"
+    },
+    {
+      "path": "extension/百年战争·序章/info.json",
+      "sha256": "4ead5028d3dff16801c845c0df0a0ed0493e3d501a0b941a4143dfff5444f58a"
+    },
+    {
+      "path": "extension/百年战争·序章/package.js",
+      "sha256": "69b2a7376df61d31bac4832f71c8f81dded9918198e2518611d9a1c73ca31eac"
+    },
+    {
+      "path": "extension/百年战争·纷争/extension.js",
+      "sha256": "6d6178901eaeda8ca8eda8971c6ab5bbc5a815aa269cd4a8268df498edfeb665"
+    },
+    {
+      "path": "extension/百年战争·纷争/info.json",
+      "sha256": "8df85780af6e4bc644f7ede65902b75f366d5b9cd28ba06a1a435b92742cc804"
+    },
+    {
+      "path": "extension/百年战争·纷争/package.js",
+      "sha256": "aa6023975e74de88971a87bbe53759c872d452e318034a6eab81833be19a0038"
+    },
+    {
+      "path": "extension/轮回遗梦/extension.js",
+      "sha256": "62345f81f31d10a57a776ae8eb1d627d01b6787d4c4b88d0ea8be192d26cdbd1"
+    },
+    {
+      "path": "extension/轮回遗梦/info.json",
+      "sha256": "d6dbc476f5ab4a4d65045af303faceff0140a99fc1d2a65797b2c857a141d45e"
+    },
+    {
+      "path": "extension/轮回遗梦/package.js",
+      "sha256": "2364a321a351256292b3c39967092c0cee1d091ce502c899a056ed08fc3ba57f"
+    },
+    {
+      "path": "game/asset.js",
+      "sha256": "e1a907c747463e4ef1aa40a9ff8ab7ee229ae6ed2072087767bce06b38cb0111"
+    },
+    {
+      "path": "game/config.js",
+      "sha256": "da0be517fef598ba1786b1accc05a6dc1dbc77bdbe537112a626061bdd44c8c3"
+    },
+    {
+      "path": "game/package.js",
+      "sha256": "bd63feeb2e059690763f46830d5a17314f6c7259a858535b445ee32bd9fa94ce"
+    },
+    {
+      "path": "game/source.js",
+      "sha256": "bde00e576eab549a8bf5b6b6c04a544db0674abc044cf358a0eb34b94ce8b8c7"
+    },
+    {
+      "path": "game/update.js",
+      "sha256": "b6a4b6739fa3d3b8e97e0597e42bb4a4e0a3c34621fb0799c3ce3344bbcb9b0a"
+    },
+    {
+      "path": "layout/mode/comics.css",
+      "sha256": "a583fabf2acc1b642481fe8e4778f9e71f37bf59e00bc781326dcf1a47c4bf3f"
+    },
+    {
+      "path": "layout/mode/tutorial.css",
+      "sha256": "0963c1284fc8e9abab2c473359d2ed62c644b9bdd78878b8b75e5832feffe2c3"
+    },
+    {
+      "path": "mode/comics.js",
+      "sha256": "8c9fde5959bc2334eb5ea5b1e349b6caee7607e49a3a7412006f96b5d6d864aa"
+    },
+    {
+      "path": "mode/tutorial-scene.js",
+      "sha256": "b23ec0b7bd7de63cf17d1b4294292541609a2ef14687130e2f5ded0968d43906"
+    },
+    {
+      "path": "noname/init/index.js",
+      "sha256": "e48bbad6442336a850257190e6734bc50b3032765d3cfbdb116871aa5b291d82"
+    },
+    {
+      "path": "noname/init/onload/default-splash.js",
+      "sha256": "8a503205f903b36be2167eba640a41bf3c978df105a5463365ab016001fac90a"
+    },
+    {
+      "path": "noname/library/index.js",
+      "sha256": "c10ae455bfa0b2a5d4e67945a267e21687ecd546eed4afd24288c9846c4c09e2"
+    }
+  ],
+  "comics": [
+    {
+      "path": "image/comics/cover.webp",
+      "sha256": "fffb9c834c762ffd134ad3e22cd00e8e60d995e0827f679596069eb82dd0c8c7"
+    },
+    {
+      "path": "image/comics/tutorial-1.webp",
+      "sha256": "8e2407dcd475d4ce96e00b644deb73a3c11705eb9fbfb098ca67349877c064ed"
+    },
+    {
+      "path": "image/comics/tutorial-2.webp",
+      "sha256": "a79b569f3f6583e807601f486968507625631219a53fa2f33df9297a6f874cb5"
+    },
+    {
+      "path": "image/comics/tutorial-3.webp",
+      "sha256": "db17bce99affd38986279748fe9ea56a5b2133cc394e6702a87480b836ccd274"
+    },
+    {
+      "path": "image/comics/tutorial-4.webp",
+      "sha256": "06f70b26e6bb5bbe66f74f6585ca259eb363a1c24e6bb35a10243642e041887b"
+    },
+    {
+      "path": "image/comics/wind-sword-saint-1.webp",
+      "sha256": "f2cac21f0c62517478a999e8f8580fbe538e89fa1ad8494a9da04f3b7541c57c"
+    },
+    {
+      "path": "image/comics/wind-sword-saint-2.webp",
+      "sha256": "2f11650520c20f32fc75b79b014abf429072a1137c70108860042b1932eefc15"
+    },
+    {
+      "path": "image/comics/wind-sword-saint-3.webp",
+      "sha256": "5eb9d65c8f5675c1bd3e3452d82dc3c1d722ded7ef7781927fbf92017a6ee63c"
+    },
+    {
+      "path": "image/comics/berserker-1.webp",
+      "sha256": "dfe899c61b7eff0763deeeda6fff36fa3f19ab3ccda689c12eb24e8ad493d7eb"
+    },
+    {
+      "path": "image/comics/berserker-2.webp",
+      "sha256": "e491417158caa056d8843ff6932d75a2665eda52611774cf9295a1bfe6bb0423"
+    },
+    {
+      "path": "image/comics/berserker-3.webp",
+      "sha256": "e98597bf72ab6d4e41b91b1fbb246f65438e96964268481251a4638028806a29"
+    },
+    {
+      "path": "image/comics/archer-1.webp",
+      "sha256": "87b927e1c5295aab1f02f32d066fcc40fbb316e66dbefc289e749a4df7339b94"
+    },
+    {
+      "path": "image/comics/archer-2.webp",
+      "sha256": "655ddc51a5c30005bf64f609a57e4673e0451b351b63cf21f429492c3ae9d700"
+    },
+    {
+      "path": "image/comics/archer-3.webp",
+      "sha256": "914f0ace6767a71bf338391c127a0f3c5ed10d198b0d340cae61139ffdb9589c"
+    },
+    {
+      "path": "image/comics/sealer-1.webp",
+      "sha256": "cf04a0d2d08be59c5f065b901ea84b84f0949d658eaae619e33d8cce1b7b333a"
+    },
+    {
+      "path": "image/comics/sealer-2.webp",
+      "sha256": "de4448533bfa2d6f1271c9af1e82d383ba85dcd9ff90e4e3bfe02dbcdda7276d"
+    },
+    {
+      "path": "image/comics/sealer-3.webp",
+      "sha256": "51542666c4a9be3446ca7c4fc3267ed0624d132acf72fe5f9107f8619f640188"
+    },
+    {
+      "path": "image/comics/assassin-1.webp",
+      "sha256": "886a5e598d9e8c7f56367041d694ddfc65e13af842d598a37bc901863048d611"
+    },
+    {
+      "path": "image/comics/assassin-2.webp",
+      "sha256": "6cb426a128cbcb4def49fc895afaa268635e458367d8022e64c3f6d038524a0e"
+    },
+    {
+      "path": "image/comics/assassin-3.webp",
+      "sha256": "f358ebab6979f066a6f39ab7dbfbee484cf625fea2c7c7bf5e6d4fe711d21242"
+    },
+    {
+      "path": "image/comics/saint-1.webp",
+      "sha256": "fa47c5ad885a775839b0643126d293ce07cb9f9ceb316dba31d2a2aa7dc71a4f"
+    },
+    {
+      "path": "image/comics/saint-2.webp",
+      "sha256": "6271217a3049b8bbb75dfde323324507bf1c4552b4ee8351420313b65c1fdc5e"
+    },
+    {
+      "path": "image/comics/saint-3.webp",
+      "sha256": "2d998b48f0402645739a64a3fad37c66bd112a55ecbf47135d43d73cdaf9ec4a"
+    },
+    {
+      "path": "image/comics/plague-mage-1.webp",
+      "sha256": "a2a55001f9265aaf152ccd8ab1e098164e0daecef7f86e72572c3ffe86e15d29"
+    },
+    {
+      "path": "image/comics/plague-mage-2.webp",
+      "sha256": "b0421aaafcb9a26da8ec8bfad982a0e931e7d380db64f866ac72f6a7b7faffb6"
+    },
+    {
+      "path": "image/comics/plague-mage-3.webp",
+      "sha256": "73f40d8db4d09b6a685414d0ba2dc798d87cdc885df303346fcd1f7cd7b04416"
+    },
+    {
+      "path": "image/comics/plague-mage-4.webp",
+      "sha256": "c07d10d0b06dcbe0484247e64f68bdf4ac0173f2343917692c5388f46d0604d8"
+    },
+    {
+      "path": "image/comics/plague-mage-5.webp",
+      "sha256": "6daaae6921038b6bdc5342921b21ca4531acb24af3d279dc56425f61b96908c8"
+    }
+  ]
+}

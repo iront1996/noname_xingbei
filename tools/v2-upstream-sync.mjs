@@ -2,8 +2,8 @@
 /**
  * V2 upstream inheritance engine.
  *
- * Only the original game's mode/connect.js is overlaid (V2-HALL default and
- * image preload). All other upstream game files are taken byte-for-byte.
+ * Only the original game's mode/connect.js (V2 Hall and image preload) and
+ * hash-pinned mode/xingBei.js default-initialization exception are overlaid.
  * Always fail closed on unexpected V2-only files, changed anchors or history
  * rewrites. Run --prepare ONLY in a disposable v2-sync-candidate-* branch.
  *
@@ -16,6 +16,7 @@ import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from "nod
 import { join, resolve, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { expectedXingBeiInitOverlay } from "./v2-xingbei-init-overlay.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const ownRoot = "https://github.com/iront1996/noname_xingbei";
@@ -27,6 +28,7 @@ const publication = JSON.parse(readFileSync(join(root, "ops/v2-official-publicat
 assert.equal(publication.schemaVersion, 1);
 const officialOverlay = new Set(publication.publishedTextOverlays);
 const publishedOnly = new Set(publication.publishedOnlyFiles ?? []);
+assert.ok(!officialOverlay.has("mode/xingBei.js"),"Initialization exception must never be a generic public overlay");
 assert.deepEqual([...publishedOnly].sort(), ["layout/mode/tutorial.css", "mode/tutorial-scene.js"]);
 for (const path of publishedOnly) assert.ok(officialOverlay.has(path), "published-only file not in verified release inventory: " + path);
 const extensionPrefixes = publication.bundledExtensions.map(name => `extension/${name}/`);
@@ -36,6 +38,7 @@ const isOfficialExtraImage = path =>
 const isPublishedException = path => officialOverlay.has(path) || isOfficialExtension(path) || isOfficialExtraImage(path);
 const protectedExact = new Set([
   "mode/connect.js",
+  "mode/xingBei.js",
   "game/preload-images.mjs",
   "game/preload-manifest.json",
   "game/v2-preload-gate.mjs",
@@ -115,6 +118,8 @@ function verify(upstreamSha) {
   const expected = expectedConnect(original + "\n");
   const actual = readFileSync(join(root, "mode/connect.js"), "utf8");
   assert.equal(actual, expected, "V2 connect overlay differs from pinned original + two features");
+  const originalXingBei=execFileSync("git",["show",upstreamSha+":mode/xingBei.js"],{cwd:root});
+  assert.equal(readFileSync(join(root,"mode/xingBei.js"),"utf8"),expectedXingBeiInitOverlay(originalXingBei),"V2 initialization exception differs from exact approved overlay");
   for (const path of publication.publishedTextOverlays) {
     // The original's publicly deployed rule tutorial includes two files that
     // are absent from its current master tree. Allow *only* these explicitly
@@ -199,6 +204,7 @@ function prepare(upstreamSha) {
   const overlay = readFileSync(join(root, patchFile), "utf8");
   const upstreamConnect = git(["show", upstreamSha + ":mode/connect.js"]) + "\n";
   const nextConnect = expectedConnect(upstreamConnect);
+  const nextXingBei=expectedXingBeiInitOverlay(execFileSync("git",["show",upstreamSha+":mode/xingBei.js"],{cwd:root}));
   assert.ok(overlay.includes("v2-hall-direct.myxingbei.com:50000"));
   // Keep trusted V2-only files, tests, and workflows from the current branch.
   const kept = [...oldTree.keys()].filter(path =>
@@ -210,6 +216,7 @@ function prepare(upstreamSha) {
     git(["restore", "--source", oldHead, "--staged", "--worktree", "--", ...kept.slice(i, i + 100)]);
   }
   writeFileSync(join(root, "mode/connect.js"), nextConnect);
+  writeFileSync(join(root, "mode/xingBei.js"), nextXingBei);
   writeFileSync(join(root, stateFile), JSON.stringify({
     schemaVersion: 1,
     upstream: { repository: upstreamName, branch: upstreamBranch, sha: upstreamSha },

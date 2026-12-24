@@ -10,6 +10,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { extname, join } from "node:path";
 import { createHash } from "node:crypto";
+import { expectedXingBeiInitOverlay } from "../tools/v2-xingbei-init-overlay.mjs";
 const official="https://rancherjie.github.io/noname_xingbei/";
 const v2=process.env.V2_AUDIT_BASE_URL||"https://feature-image-preload-cache.xingbei-play.pages.dev/";
 const pinned=JSON.parse(readFileSync("ops/v2-sync-state.json","utf8")).upstream.sha;
@@ -46,6 +47,7 @@ const jobs=Array.from({length:concurrency},async()=>{
   const localV2=(()=>{try{const bytes=readFileSync(path);return sha(bytes)}catch{return null}})();
   result[index]={
    path,
+   approvedXingBeiInitialization:path==="mode/xingBei.js" && pub.status===200 && v2Pub.status===200 && sha(Buffer.from(expectedXingBeiInitOverlay(pub.source),"utf8"))===v2Pub.hash && pub.hash===localHash && localV2===v2Pub.hash,
    sizes:{upstream:local.length,official:pub.bytes,v2:v2Pub.bytes},
    statuses:{official:pub.status,v2:v2Pub.status},
    same:{officialV2:pub.hash!==null&&pub.hash===v2Pub.hash,
@@ -84,6 +86,7 @@ for(const x of summary.sample)md+="- \`"+x.path+"\` "+JSON.stringify(x.explanati
 writeFileSync("artifacts/v2-runtime-parity/report.md",md);
 console.log("PUBLIC_SITE_PARITY_SUMMARY",JSON.stringify({total:result.length,counts:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.length])),sample:summary.sample.slice(0,70)}));
 if(groups.inaccessible.length>1 || groups.inaccessible.some(p=>p!==".eslintrc.json"))throw new Error("inaccessible official runtime files: "+groups.inaccessible.join(", "));
-const unexpected=groups.officialV2.filter(path=>path!=="mode/connect.js"&&path!==".eslintrc.json");
+if(!result.some(x=>x.path==="mode/xingBei.js"&&x.approvedXingBeiInitialization))throw new Error("Missing or invalid approved initialization exception");
+const unexpected=groups.officialV2.filter(path=>path!=="mode/connect.js"&&path!==".eslintrc.json"&&!(path==="mode/xingBei.js"&&result.find(x=>x.path===path)?.approvedXingBeiInitialization));
 if(unexpected.length)throw new Error("published original runtime mismatch: "+unexpected.join(", "));
 console.log("V2_PUBLIC_RELEASE_SOURCE_PARITY_PASS",JSON.stringify({inspected:result.length,expectedExceptions:groups.officialV2}));

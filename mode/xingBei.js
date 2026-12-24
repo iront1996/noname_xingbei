@@ -6,6 +6,16 @@ export const type = "mode";
 export default () => {
 	return {
 		name:'xingBei',
+		// V2 approved compatibility: initialize only missing native settings before startup.
+		startBefore:function(){
+			if(lib.config.mode !== 'xingBei' || _status.connectMode) return;
+			const config=lib.config.mode_config.xingBei || {};
+			for(const key in lib.mode.xingBei.config){
+				if(key==='update' || key in config) continue;
+				const cfg=get.copy(lib.mode.xingBei.config[key]);
+				game.saveConfig(key,cfg.init,'xingBei');
+			}
+		},
 		start:function(){
 			"step 0"
 			_status.mode=get.config('versus_mode');
