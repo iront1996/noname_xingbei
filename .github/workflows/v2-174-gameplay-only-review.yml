@@ -1,0 +1,145 @@
+name: V2 gameplay-only scope and exact candidate acceptance (NO RELEASE)
+on:
+  push:
+    branches:
+      - 'integration/v2-174-gameplay-only-review-20261225'
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/v2-174-gameplay-only-scope.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-scope
+          path: artifacts/v2-gameplay-scope/result.json
+          if-no-files-found: error
+  source-and-cache-safety:
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Existing source and cache safety contracts
+        run: |
+          node tests/v2-candidate-branch-contract.mjs
+          node tests/v2-published-unavailable-contract.mjs
+          node tools/sync-image-manifest.mjs --check
+  browser-regression:
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        group: [startup-comics-and-markimage, settlement, interaction, full-match]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install unchanged isolated Chromium
+        run: |
+          mkdir -p /tmp/v2-playwright
+          npm install --prefix /tmp/v2-playwright --no-save --no-package-lock playwright@1.56.1
+          node /tmp/v2-playwright/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Serve candidate on loopback (no audio or video served)
+        run: |
+          cat >/tmp/v2-compat-server.py <<'PY'
+          import http.server, urllib.parse, re
+          class Handler(http.server.SimpleHTTPRequestHandler):
+              def send_head(self):
+                  path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+                  if re.search(r'\.(mp3|ogg|oga|wav|m4a|aac|flac|opus|mp4|webm|m3u8|mid|midi)(?:$)', path, flags=re.I):
+                      self.send_error(403, "Media blocked during acceptance")
+                      return None
+                  return super().send_head()
+          http.server.ThreadingHTTPServer(("127.0.0.1",8765), Handler).serve_forever()
+          PY
+          python3 /tmp/v2-compat-server.py >/tmp/v2-compat-http.log 2>&1 &
+          echo $! >/tmp/v2-compat-http.pid
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/game/update.js >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Real loaded skill and exact canonical image decode
+        if: matrix.group == 'startup-comics-and-markimage'
+        run: node tools/v2-174-compat-review.mjs case-browser
+      - name: Desktop/mobile startup, images and comics
+        if: matrix.group == 'startup-comics-and-markimage'
+        run: |
+          node tests/v2-174-repaired-images.mjs
+          node tests/v2-approved-lifecycle.mjs
+          node tests/v2-approved-comics.mjs
+      - name: Native settlement, soul link and enabled extension
+        if: matrix.group == 'settlement'
+        run: |
+          set +e
+          node tests/v2-native-settlement-review.mjs
+          n=$?
+          V2_FIFTH_PROFILE=soul node tests/v2-fifth-native-review.mjs
+          s=$?
+          V2_FIFTH_PROFILE=extension node tests/v2-fifth-native-review.mjs
+          e=$?
+          echo "native=$n soul=$s extension=$e"
+          test "$n" -eq 0 && test "$s" -eq 0 && test "$e" -eq 0
+      - name: Native gospel and bard payment and decline
+        if: matrix.group == 'interaction'
+        run: |
+          set +e
+          V2_SIXTH_PROFILE=gospel node tests/v2-sixth-interaction-review.mjs
+          g=$?
+          V2_SIXTH_PROFILE=bard-pay node tests/v2-sixth-interaction-review.mjs
+          b=$?
+          V2_SIXTH_PROFILE=bard-decline node tests/v2-sixth-interaction-review.mjs
+          d=$?
+          echo "gospel=$g bard_pay=$b bard_decline=$d"
+          test "$g" -eq 0 && test "$b" -eq 0 && test "$d" -eq 0
+      - name: Complete native 2v2 and 3v3 matches
+        if: matrix.group == 'full-match'
+        run: node tests/v2-sixth-full-match.mjs
+      - name: Verify exact committed checkout
+        if: always()
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Close isolated server
+        if: always()
+        run: test ! -f /tmp/v2-compat-http.pid || kill "$(cat /tmp/v2-compat-http.pid)" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-browser-${{ matrix.group }}
+          path: artifacts/
+          if-no-files-found: error
+  release-hold:
+    needs: [guard, source-and-cache-safety, browser-regression]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Maintain release hold
+        run: |
+          echo 'HOLD: original non-audio resource decisions and explicit publication approval remain outstanding.'
+          echo 'No release operation. Prior full-media inventory is preserved as historical evidence.'
+          exit 1

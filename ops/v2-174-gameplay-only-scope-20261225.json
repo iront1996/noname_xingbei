@@ -1,0 +1,647 @@
+{
+  "schema": 1,
+  "date": "2026-12-25",
+  "branch": "integration/v2-174-gameplay-only-review-20261225",
+  "parent": "ec8636c5a6df0de8e763c36de2d161931544b527",
+  "parentTree": "2c1e687395b764da9dae95c39d17a9e0abba73dc",
+  "baseline": "caa9360ad9b575eb2bb5f23245c7a7e39525f13f",
+  "baselineTree": "28507d965aeb7b3ad1e17ef8016d28137f1ae0e0",
+  "priorReviewRun": 51625754045,
+  "policy": {
+    "purpose": "Gameplay functionality and essential visual assets only; no new or modified music, spoken voice, sound effects or other audio resources. Existing official V2 audio remains unchanged; neither obtain nor redistribute new media. Existing source playback hooks, skill rules and baseline user settings are unchanged.",
+    "audioComparison": "Every audio path and tree entry must equal the permanent pre-update V2 baseline. Read tree metadata only; never load or play audio.",
+    "futureAutomaticSync": "NOT APPROVED under old full inheritance workflow. This independent candidate does not alter the production workflow; require an audio-excluding preflight and exact delta guard before any future auto-sync.",
+    "historicalPublicReferences": "Prior public candidate branches and history unchanged; omission from this new candidate tree is not historical removal.",
+    "releaseAuthorized": false
+  },
+  "previousAudioLedger": {
+    "path": "ops/v2-174-audio-rights-ledger.json",
+    "blob": "c263ee1c6793a4a3baa728608e66c4bdfd120c36",
+    "total": 1275,
+    "previousMissing": 1141,
+    "previousExplicitlyRemoved": 17
+  },
+  "removedCandidateOnlyAudio": [
+    {
+      "path": "extension/百年战争·纷争/audio/action/aoShuZhiHun/gouMai.mp3",
+      "blob": "b0ad168f36785e987fa898fae62e03fca3e8c63c"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/aoShuZhiHun/heCheng.mp3",
+      "blob": "6f2a018e21115399caed2a4d0a30daefea46f00a"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/aoShuZhiHun/tiLian.mp3",
+      "blob": "d1c46daa5260f3fbcdcd23236869a5914d2deccb"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/chenMoZhiShou/gouMai.mp3",
+      "blob": "8aabbae15a3e6b804141e7e2ff89b9911d45193c"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/chenMoZhiShou/heCheng.mp3",
+      "blob": "907ab5837b7e6d9838ae8affc333d749218246ed"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/chenMoZhiShou/tiLian.mp3",
+      "blob": "80f4e1793c9467a5f8c3a9a6378336322bf72e88"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/chiChuiDouShi/gouMai.mp3",
+      "blob": "dfd0cb6509ae073afd9984bd594a75d5c3ad53a1"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/chiChuiDouShi/heCheng.mp3",
+      "blob": "c34f55731407b58d3885115f4548fb16d19ef58d"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/chiChuiDouShi/tiLian.mp3",
+      "blob": "0cdd26caa201c567c62c15f33aed600e0c65af6f"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/fuWenXueZhe/gouMai.mp3",
+      "blob": "4b05af404aec4738bcf8ec073c34b34eba906e67"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/fuWenXueZhe/heCheng.mp3",
+      "blob": "69adfe794607baefbb0d90fc16edc0a2fa892b10"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/fuWenXueZhe/tiLian.mp3",
+      "blob": "99f3a2b11d7e8fa56df8d3f9ac2deaa8f391026e"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/heiGuangLieRen/gouMai.mp3",
+      "blob": "a6400968452bbf5767ef03bad0c5c755363c471d"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/heiGuangLieRen/heCheng.mp3",
+      "blob": "0464a743ee1309cbae77d46d27e111f90ec3ee67"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/heiGuangLieRen/tiLian.mp3",
+      "blob": "a5cd1cc2816e184ba8664ad17da1547ff5039759"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/heiYaMoYi/gouMai.mp3",
+      "blob": "96760c30915c1f917becf1c4a0fc9d154f80750c"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/heiYaMoYi/heCheng.mp3",
+      "blob": "b39ab6c7dc7d4009426dd7b4cc97003524443103"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/heiYaMoYi/tiLian.mp3",
+      "blob": "c6193e98348c27f9091f08d1e02bfb1aeafa206e"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/shengDianFaGuan/gouMai.mp3",
+      "blob": "47286ca684ac3125f1c3782341322581946a4d83"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/shengDianFaGuan/heCheng.mp3",
+      "blob": "a5ed4b745eb3dfd32c8269921fe2fe309a005f8d"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/shengDianFaGuan/tiLian.mp3",
+      "blob": "a3fc33a27d7f8bc0d043180bea8a3c0272ba689d"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/shouLingTanXianJia/gouMai.mp3",
+      "blob": "d6d3ce1bec5085160b82f85acd9685d4af375300"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/shouLingTanXianJia/heCheng.mp3",
+      "blob": "d10fd735cc5e3f7aeaa0a86e8d9046a74b591ca7"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/shouLingTanXianJia/tiLian.mp3",
+      "blob": "7cc56a20ddbaaae1ad9293e71fe999d666c05e59"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/siJiLvHu/gouMai.mp3",
+      "blob": "296ba0e299f614a753cb8db7893e71abe9aa6a38"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/siJiLvHu/heCheng.mp3",
+      "blob": "399daab74936ba56be4dd06fbdf2619cbd1a80f7"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/siJiLvHu/tiLian.mp3",
+      "blob": "84c1e9855f11a6c7e131349ed09126a3f3a1b6e1"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/siShen/gouMai.mp3",
+      "blob": "91d5104c5f8cbebe333b3c84dd58d65859dcf24f"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/siShen/heCheng.mp3",
+      "blob": "3bcf3fb0353c39ef1ac0bc884fe788f538968d79"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/siShen/tiLian.mp3",
+      "blob": "0905836160bf5afd9e9d5ea4444fce918f322210"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/siXiangShenShi/gouMai.mp3",
+      "blob": "7c550b45cc217314c442ff87c84d705c02fadbd8"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/siXiangShenShi/heCheng.mp3",
+      "blob": "0700375581ab359e745008158ed684afd7c75cff"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/siXiangShenShi/tiLian.mp3",
+      "blob": "7e2b3e219e5160cf970701bdecdd088a64c21ad9"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/tiDengRen/gouMai.mp3",
+      "blob": "d7b97e0e7b7c6b1bb10cf951f909fb60b56cb6e6"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/tiDengRen/heCheng.mp3",
+      "blob": "dc604febc71b9e52e2974c1362b5dcb2d3f762b2"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/tiDengRen/tiLian.mp3",
+      "blob": "c414e3e27b363670cc980c1459ea8e01a8ba13ce"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/yaoGuangShiZhe/gouMai.mp3",
+      "blob": "20f1260fac8c474cb1209ad23aaf006ab7a702e2"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/yaoGuangShiZhe/heCheng.mp3",
+      "blob": "fb92aeb4ad5dea94dd687cb7f5cb487f5baaf818"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/yaoGuangShiZhe/tiLian.mp3",
+      "blob": "6a86dca2856a13023505f1f5107d2d1bdff6a40c"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/zangHunZhe/gouMai.mp3",
+      "blob": "2f1589bd538bfeea6fbc8c036ebd7d82b1a62650"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/zangHunZhe/heCheng.mp3",
+      "blob": "b629dbf1ac8883bc088db1e616f86186bdc86926"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/action/zangHunZhe/tiLian.mp3",
+      "blob": "0782391780647b5cfbfb2426df4997ad65737856"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/aoShuZhiHun/aoNengGuanShu.mp3",
+      "blob": "52043db45467c943e31bc17a6d55b2ea70e68440"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/aoShuZhiHun/aoShuChongQi.mp3",
+      "blob": "116c34b43f9c65249b4fd4fb0c5e20193ca6fd91"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/aoShuZhiHun/aoShuQianFan.mp3",
+      "blob": "f2abd246c27d56de7de0c0a4fe3fed17d246abba"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/aoShuZhiHun/jiNengZhiShi.mp3",
+      "blob": "f688ad74d788e17ff692696b4739ed275d297980"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/aoShuZhiHun/mingLiCaoKong.mp3",
+      "blob": "9be0837810ed411fa7b59be3cd7cd065455249c4"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/aoShuZhiHun/mingXiang.mp3",
+      "blob": "9e47bf670e5d7ed166ac380b37271f794146ca00"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/aoShuZhiHun/paiChi.mp3",
+      "blob": "53d769f221e1440989461198d635bb90ac7a4ad4"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/chenMoZhiShou/dongChaZhiTong.mp3",
+      "blob": "ed8191d81eafeb9a04915dea480f9f3e6816bc84"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/chenMoZhiShou/guiYuJingMo.mp3",
+      "blob": "2faecc60e0ebc5826a52d5b41563d95d5d19d414"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/chenMoZhiShou/jiZhiFuKe.mp3",
+      "blob": "4a82ea0ff1e6cfb24f6d58c9ac9c74578747661d"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/chenMoZhiShou/lingMeiGanShe.mp3",
+      "blob": "992221281023cc0b769393a948b7e6068c10890b"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/chenMoZhiShou/miLingZhiLi.mp3",
+      "blob": "7ab41690361784b5763da1bba38c8a262969a660"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/chiChuiDouShi/qianJunChui.mp3",
+      "blob": "c24c8c3d884ed861410b9c3c6971f08cd1b47815"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/chiChuiDouShi/xuLi.mp3",
+      "blob": "c3b2a28e5d48ce3ab60d54d149272eb1263e119d"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/chiChuiDouShi/zhenDangChongJi.mp3",
+      "blob": "b4bc9c53f351d20c9d4d649d5d049213ae1f767e"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/chiChuiDouShi/zhongJi.mp3",
+      "blob": "69a7a3dee3049bbe12a95e10095e2272ad3f9e84"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/fuWenXueZhe/fuWenChongZhi.mp3",
+      "blob": "cc9de6fe081d9ea159138ab24b5eb2bacfce23d4"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/fuWenXueZhe/fuWenJiHuo.mp3",
+      "blob": "3d4e4b9ffd29c4e7da5e4fe13b9850075a751ccb"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/fuWenXueZhe/fuWenKeYin.mp3",
+      "blob": "361f980451d8a965b08713c88e4968bab34d9c89"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/fuWenXueZhe/shanYaoMingKe.mp3",
+      "blob": "4ee752fd8135c4ad4001e20b2a8caf3a83977cb5"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/fuWenXueZhe/shenKongHuiXiang.mp3",
+      "blob": "9482f3fb0b551daeff64fe3e57dde7111fa3dfb9"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/fuWenXueZhe/tianGuangShiZi.mp3",
+      "blob": "ef5973491d3f7d2a3c98956bdd2d1d5c354ac927"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/fuWenXueZhe/yiGouChongDao.mp3",
+      "blob": "c6dec6cc580541fe516ed7df7263fa138c35cbb7"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/fuWenXueZhe/yuanSuChongYing.mp3",
+      "blob": "a2bb2836e5d78a59dbcb5b2cf8c34166549d24ea"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/fuWenXueZhe/yuanSuTiaoHe.mp3",
+      "blob": "bb3a5f7ca3d5ea6af18de685f9eaf09beed22afd"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/heiGuangLieRen/geLieYiShan.mp3",
+      "blob": "441b6f9ea6095207784d8dadef67237254e2affa"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/heiGuangLieRen/huiGuiBenYuan.mp3",
+      "blob": "cb18197ac71371a0fb1cd5919e3925ca08862e62"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/heiGuangLieRen/lieHunJinDan.mp3",
+      "blob": "83ed3794bb11846b72604ec147eb914c66a7189a"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/heiGuangLieRen/shenYuanLiRen.mp3",
+      "blob": "82d74904d405e421d9a91760b4664ec2333d0c55"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/heiGuangLieRen/siZhiXiuYin.mp3",
+      "blob": "0f107aa9a7d77ab12a2d64a5034dfad3c3125d8b"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/heiGuangLieRen/wuJinZhuiZhu.mp3",
+      "blob": "6fc9607b35bdbd920162b59e127cf9cf428146a2"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/heiYaMoYi/huanXiangChongXian.mp3",
+      "blob": "ee0ddbb7deb92a75657f40c422b3ae59587d1c84"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/heiYaMoYi/miFaDongCha.mp3",
+      "blob": "2ba71d2ca3c2487df2ad4bf45ae055d841ed8e2a"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/heiYaMoYi/niZhuanQiShu.mp3",
+      "blob": "455df18dac80cf88454d7c67eefaf1b3f0dbb5b9"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/heiYaMoYi/qiGuiXunYing.mp3",
+      "blob": "6aebb005e479e22cd311b93a0eb0768dbfeced76"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/heiYaMoYi/ruoDianKanPo.mp3",
+      "blob": "877b67f2dbd6e15d53299d0d153f6e44760d3a39"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/heiYaMoYi/yongHengZhiXue.mp3",
+      "blob": "2c851e70854cec129976100a182fc282bfcb9558"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/shengDianFaGuan/jiEDuanZui.mp3",
+      "blob": "0185b065b47ff8caa2f11ba84d322292f048a79b"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/shengDianFaGuan/lianZuoChengChu.mp3",
+      "blob": "d63ec9661aca44311af70df485fba38d02d96a00"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/shengDianFaGuan/shenFaZuiZhuang.mp3",
+      "blob": "98c2d88bf5f463602b90cf2c86c3e527744d8436"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/shengDianFaGuan/tianQiZhiShu.mp3",
+      "blob": "a9e20836cb0bab21fa2caac4dc1edbaa413a85ab"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/shengDianFaGuan/yiDuanZhongJie.mp3",
+      "blob": "b6fc682243ff7d94737ba6ca4fe325caacd4fae8"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/shengDianFaGuan/zhiXingChengXu.mp3",
+      "blob": "a5877a1c10d4caa14f72ae0a71c3552c9731a67a"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/shouLingTanXianJia/fanDaQuan.mp3",
+      "blob": "528eef5234727cf2f08dd489c9c409b6a83bffd9"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/shouLingTanXianJia/hongMingQuan.mp3",
+      "blob": "b6e8cff845b53dd79901c72fa1fd3eea2c4906f9"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/shouLingTanXianJia/maoLiuShi.mp3",
+      "blob": "cd95a00912f5adbc59eee34be222bb8115151926"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/shouLingTanXianJia/maoMaoQuan.mp3",
+      "blob": "e6507ec32ac06627fea2c42b864289f50a10bd0e"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/shouLingTanXianJia/maoTiaoBu.mp3",
+      "blob": "d28f276e12e60bd2244356d6442384a4409d7c8d"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/shouLingTanXianJia/reShen.mp3",
+      "blob": "1f899fbf00f267bb1656d13e35a02a3f8858cbb5"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siJiLvHu/huiXuanShanWu.mp3",
+      "blob": "67c0d123709ed5f752fd76fbdd75f72014cad073"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siJiLvHu/shiJieJiangLin.mp3",
+      "blob": "deaa93dbfac438d4f6de9b6a73f4d5a9b36344d1"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siJiLvHu/shiJieLengJing.mp3",
+      "blob": "bc10c83e7bd9a3cf261d6d94996fd97820ef82f4"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siJiLvHu/shiJieSiFeng.mp3",
+      "blob": "6f7d8beebabbfa02b40694160e85169c4fb94588"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siJiLvHu/yuanSuYongDong.mp3",
+      "blob": "e731eb87f619b23d4acd231dd1f7d88d47bf9745"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siShen/feiZhanGuiWei.mp3",
+      "blob": "b73f6721f67c4dff353ec722038171fb5a324ec9"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siShen/jiSuZhiLian.mp3",
+      "blob": "ee43772d74ac3dfd688c1ae5d677b17974c816c6"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siShen/lingHunJiaoYi.mp3",
+      "blob": "513785b7b71666642a5e18a407cfd7653c0a7d07"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siShen/lingHunTiQu.mp3",
+      "blob": "2ded60334ee6ac5f0faa924431d5474ac66b0233"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siShen/mengJingMenFei.mp3",
+      "blob": "b38ecfd3f11e550e52438e58fafa483f0f6a1e64"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siShen/mengYanYinDao.mp3",
+      "blob": "1eeccbfed978f22f6e208e8b37c4236fb0ebf653"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siShen/xingHongHuGuang.mp3",
+      "blob": "5b310f2941e8444af158fe86a3ea984adc814cb6"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siShen/yanMieZhan.mp3",
+      "blob": "1787de2a37ca7c6aba49d145e766cc38da263870"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siXiangShenShi/baiHuJiaHu.mp3",
+      "blob": "c8ade35eff44a10da927a6b35e33c4fe553d3687"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siXiangShenShi/lianJieYiShi.mp3",
+      "blob": "2534a748c7b5b0c32198008ff23ab5fd9de7e0d7"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siXiangShenShi/lingHunTongDiao.mp3",
+      "blob": "7a9ed836f771c9b89219245177e34b5b05498116"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siXiangShenShi/qingLongJiaHu.mp3",
+      "blob": "485452fcd6ce5414082e118200ec3f7fbb062534"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siXiangShenShi/shenShiChuanDao.mp3",
+      "blob": "4403b466c7586503c3113520dcb8be2e6d587eea"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siXiangShenShi/shenShiZhiYi.mp3",
+      "blob": "48090872ac34035b86a5e4f8397a0e48ea73e734"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siXiangShenShi/shenYinJiaHu.mp3",
+      "blob": "63c1c5873be90df3e757042da09c12356f8f9240"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siXiangShenShi/siXiangJiaoTi.mp3",
+      "blob": "d47607e60b84669ffe5c499244d4303746e1327c"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siXiangShenShi/siXiangJieFang.mp3",
+      "blob": "4360172a22cfa7c2948856c68f696139f31558e9"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siXiangShenShi/xuanWuJiaHu.mp3",
+      "blob": "d1d07e943bc9f369e1e190ec8b68412e2489b814"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/siXiangShenShi/zhuQueJiaHu.mp3",
+      "blob": "b492b0d501107f2ae79d65797d3be485adc0986d"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/tiDengRen/guangMangXiaoShi.mp3",
+      "blob": "faa12d1bc07a25d61cefe90ded03167ff6c78d93"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/tiDengRen/huiGuangYiSan.mp3",
+      "blob": "9927fdb042a4035e4e4954cf86337508b17262b8"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/tiDengRen/tanZhiHeiAn.mp3",
+      "blob": "bbdfe32b47923508e115b9b94c05cfc5059932f9"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/tiDengRen/yingHuoNingZhao.mp3",
+      "blob": "515c4226746d38ad5589c4c6766ebd582b5bb684"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/tiDengRen/zhiYinWeiGuang.mp3",
+      "blob": "6afc0dc939255125bd8cb5ca117a5a67432b5334"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/yaoGuangShiZhe/guangHuiDianRan.mp3",
+      "blob": "b0b08d0deecc33b4847ed0f7b0d32ab0fa26f39c"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/yaoGuangShiZhe/hunYuZhiBi.mp3",
+      "blob": "387275a424ac2d6815cd46e413a8863b769b40a4"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/yaoGuangShiZhe/lingHunJiaoRong.mp3",
+      "blob": "538c325f79ce8af41e0e84e88d51222fc957cea1"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/yaoGuangShiZhe/rongHunBuQue.mp3",
+      "blob": "c0bbfd99628c3bcd3b1c0d578e25c9be0c5d4ddf"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/yaoGuangShiZhe/yaoGuangBaoLie.mp3",
+      "blob": "37c9bebc5642d31f013de515cc2470add78dbd16"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/yaoGuangShiZhe/yaoGuangJiangLin.mp3",
+      "blob": "ce90403849cdfec9db7b0a0bcd430edd05f3aa53"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/yaoGuangShiZhe/yaoGuangShouHu.mp3",
+      "blob": "9bb41d596e2bab5d345b5521b659f1f13486ac3b"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/zangHunZhe/fuXiu.mp3",
+      "blob": "7439e5e2d99765d10ca153653c3de6845f913ec3"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/zangHunZhe/huanHun.mp3",
+      "blob": "ac7e41af38e1f47783c73e911bb347403e8d9324"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/zangHunZhe/hunJi.mp3",
+      "blob": "6072546be80a49ba73c361d557c008430bc4dc97"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/zangHunZhe/longJi.mp3",
+      "blob": "51ad5a8c10c65c6d2b87d3f00ab844fd35e5ac70"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/zangHunZhe/suXingYiZhi.mp3",
+      "blob": "835b9dae59f86bb59ed16a9175ac6be0441369d6"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/zangHunZhe/zangHun.mp3",
+      "blob": "60e10fd8a0d9d1aa572628af58a0c7e4868ed3ac"
+    },
+    {
+      "path": "extension/百年战争·纷争/audio/skill/zangHunZhe/zhuanHun.mp3",
+      "blob": "859d7c5a1852b3b8a2e4ee10a3a7fccf17e4c390"
+    }
+  ],
+  "nonAudioHolds": {
+    "theme": [
+      {
+        "path": "theme/simple/card.webp",
+        "decision": "HOLD_NO_EXACT_SOURCE",
+        "reason": "Selectable original simple theme and dynamic theme CSS loading; missing assets can affect valid web configuration.",
+        "proposal": "Locate actual upstream historical file and confirm applicability to selectable simple theme; do not synthesize or copy another theme.",
+        "evidence": "Prior pinned Git history returned no matching commits; exact original public URL returned 404; active selection or saved config still makes runtime relevance plausible. No substitution or new exception approved."
+      },
+      {
+        "path": "theme/simple/grid.webp",
+        "decision": "HOLD_NO_EXACT_SOURCE",
+        "reason": "Selectable original simple theme and dynamic theme CSS loading; missing assets can affect valid web configuration.",
+        "proposal": "Locate actual upstream historical file and confirm applicability to selectable simple theme; do not synthesize or copy another theme.",
+        "evidence": "Prior pinned Git history returned no matching commits; exact original public URL returned 404; active selection or saved config still makes runtime relevance plausible. No substitution or new exception approved."
+      },
+      {
+        "path": "theme/simple/style.css",
+        "decision": "HOLD_NO_EXACT_SOURCE",
+        "reason": "Selectable original simple theme and dynamic theme CSS loading; missing assets can affect valid web configuration.",
+        "proposal": "Locate actual upstream historical file and confirm applicability to selectable simple theme; do not synthesize or copy another theme.",
+        "evidence": "Prior pinned Git history returned no matching commits; exact original public URL returned 404; active selection or saved config still makes runtime relevance plausible. No substitution or new exception approved."
+      },
+      {
+        "path": "theme/simple/unknown.webp",
+        "decision": "HOLD_NO_EXACT_SOURCE",
+        "reason": "Selectable original simple theme and dynamic theme CSS loading; missing assets can affect valid web configuration.",
+        "proposal": "Locate actual upstream historical file and confirm applicability to selectable simple theme; do not synthesize or copy another theme.",
+        "evidence": "Prior pinned Git history returned no matching commits; exact original public URL returned 404; active selection or saved config still makes runtime relevance plausible. No substitution or new exception approved."
+      },
+      {
+        "path": "theme/simple/wood.webp",
+        "decision": "HOLD_NO_EXACT_SOURCE",
+        "reason": "Selectable original simple theme and dynamic theme CSS loading; missing assets can affect valid web configuration.",
+        "proposal": "Locate actual upstream historical file and confirm applicability to selectable simple theme; do not synthesize or copy another theme.",
+        "evidence": "Prior pinned Git history returned no matching commits; exact original public URL returned 404; active selection or saved config still makes runtime relevance plausible. No substitution or new exception approved."
+      },
+      {
+        "path": "theme/simple/wood3.webp",
+        "decision": "HOLD_NO_EXACT_SOURCE",
+        "reason": "Selectable original simple theme and dynamic theme CSS loading; missing assets can affect valid web configuration.",
+        "proposal": "Locate actual upstream historical file and confirm applicability to selectable simple theme; do not synthesize or copy another theme.",
+        "evidence": "Prior pinned Git history returned no matching commits; exact original public URL returned 404; active selection or saved config still makes runtime relevance plausible. No substitution or new exception approved."
+      },
+      {
+        "path": "theme/style/card/new.css",
+        "decision": "HOLD_NO_EXACT_SOURCE",
+        "reason": "Old style menu entry commented out, but retained saved settings and explicit preview/dynamic CSS loading make legacy behavior unresolved.",
+        "proposal": "Locate same upstream style edition or prove saved legacy configuration behavior equivalent; do not replace saved setting.",
+        "evidence": "Prior pinned Git history returned no matching commits; exact original public URL returned 404; active selection or saved config still makes runtime relevance plausible. No substitution or new exception approved."
+      },
+      {
+        "path": "theme/style/card/image/new.webp",
+        "decision": "HOLD_NO_EXACT_SOURCE",
+        "reason": "Old style menu entry commented out, but retained saved settings and explicit preview/dynamic CSS loading make legacy behavior unresolved.",
+        "proposal": "Locate same upstream style edition or prove saved legacy configuration behavior equivalent; do not replace saved setting.",
+        "evidence": "Prior pinned Git history returned no matching commits; exact original public URL returned 404; active selection or saved config still makes runtime relevance plausible. No substitution or new exception approved."
+      }
+    ],
+    "duplicate": {
+      "path": "image/character/nong_baoShiShaoNv.jpg.jpg",
+      "category": "historical_duplicate_suffix",
+      "decision": "CONDITIONAL_HOLD_PENDING_LIVE_BYTES",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/character/nong_baoShiShaoNv.jpg",
+        "gitBlob": "90a6fc7c2bb23b6b70c018a12202c27e85e88d63"
+      },
+      "reason": "Duplicated extension, no exact runtime reference, correctly named original Git and candidate blob matched; live publication byte comparison required.",
+      "condition": "Missing path remains 404, correctly named path equals pinned original Git blob and live published bytes; otherwise HOLD.",
+      "firstEvidence": "Prior locked original Git blob and candidate blob match; separate live missing URL and canonical published byte checks remain required."
+    }
+  },
+  "reviewFiles": [
+    "ops/v2-174-gameplay-only-scope-20261225.json",
+    "tools/v2-174-gameplay-only-scope.mjs",
+    ".github/workflows/v2-174-gameplay-only-review.yml"
+  ]
+}
