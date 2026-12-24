@@ -132,7 +132,7 @@ const dir="artifacts/"+(profile==="gospel"?"v2-sixth-gospel":"v2-seventh-"+profi
 mkdirSync(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 const ctx=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:"block"});
-let report=null,failed=null,routeHits=0;const errors=[];
+let report=null,failed=null,routeHits=0;const errors=[];const uiTrace=[];let lastObserved="";
 await ctx.addInitScript(p=>{globalThis.__v2FifthProfile=p;},profile);
 try{
  await ctx.route("**/*",async route=>{
@@ -168,7 +168,7 @@ try{
    await free.click();
   }
   await page.waitForFunction(async()=>{const {_status}=await import("/noname.js");return !!_status.event?.dialog?.buttons?.some(b=>b.link==="yinYouShiRen"&&b.classList.contains("selectable"));},{},{timeout:30000});
-  await page.evaluate(async()=>{const {ui,_status}=await import("/noname.js");const b=_status.event.dialog.buttons.find(b=>b.link==="yinYouShiRen"&&b.classList.contains("selectable"));ui.click.button.call(b);if(ui.selected.buttons.includes(b)&&ui.confirm?.str?.includes("o"))ui.click.ok();});
+  await page.evaluate(async()=>{const {ui,_status}=await import("/noname.js");const b=_status.event.dialog.buttons.find(b=>b.link==="yinYouShiRen"&&b.classList.contains("selectable"));HTMLElement.prototype.click.call(b);if(ui.selected.buttons.includes(b)&&ui.confirm?.str?.includes("o")){const ok=[...ui.confirm.childNodes].find(n=>n.link==="ok");if(ok)HTMLElement.prototype.click.call(ok);}});
  }
  await page.waitForTimeout(1500);
  const state=await page.evaluate(async()=>{const {game,_status}=await import("/noname.js");return {name:_status.event?.name,initialized:game.players.every(p=>!!p.name)};});
@@ -186,6 +186,15 @@ try{
     globalThis.__v2OverflowSelection={card:card.cardid,event:e.name,selected:true};return {selected:card.cardid};
    }
    const choice=globalThis.__v2BardChoice;
+   // Dispatch the actual DOM click so the original document/window handlers
+   // also run, including clearing the native _status.clicked latch. Never
+   // reset engine flags or manufacture a result.
+   const nativeClick=node=>HTMLElement.prototype.click.call(node);
+   const nativeControl=link=>[...(ui.confirm?.childNodes||[])].find(n=>n.link===link);
+   const diagnostic=()=>{
+    const chain=[];let p=e;for(let i=0;p&&i<10;i++,p=p.parent)chain.push({name:p.name,skill:p.skill});
+    return {event:e?.name,player:e?.player?.name,local:e?.player===game.me,chain,prompt:typeof e?.prompt==="string"?e.prompt.slice(0,150):null,confirm:ui.confirm?.str,clicked:!!_status.clicked,selectedTargets:ui.selected.targets.map(x=>x.playerid),selectedCards:ui.selected.cards.map(x=>x.cardid),fixture:choice?{pay:choice.pay,actions:choice.actions.map(x=>x.action),targets:choice.foes.map(x=>({id:x.playerid,selectable:x.classList.contains("selectable")})),cards:choice.pair.map(x=>({id:x.cardid,selectable:x.classList.contains("selectable")}))}:null};
+   };
    if(choice&&e?.player===game.me){
     const chain=[];let p=e;
     for(let i=0;p&&i<14;i++,p=p.parent)chain.push({name:p.name,skill:p.skill});
@@ -193,31 +202,36 @@ try{
     if(e.name==="chooseTarget"&&(chain.some(x=>x.name==="yongHengYueZhang_jiAngKuangXiangQu")||prompt.includes("对2名目标对手各造成1点法术伤害"))){
      if(!choice.targetConfirmed){
       const next=choice.foes.find(t=>t.classList.contains("selectable")&&!ui.selected.targets.includes(t));
-      if(next){ui.click.target.call(next);choice.actions.push({action:"target",id:next.playerid});}
-      if(ui.selected.targets.length===2&&choice.foes.every(t=>ui.selected.targets.includes(t))&&ui.confirm?.str?.includes("o")){
-       choice.targetConfirmed=true;choice.actions.push({action:"confirm-targets",ids:ui.selected.targets.map(t=>t.playerid),chain,prompt});ui.click.ok();
+      if(next){nativeClick(next);if(ui.selected.targets.includes(next))choice.actions.push({action:"target",id:next.playerid});}
+      if(ui.selected.targets.length===2&&choice.foes.every(t=>ui.selected.targets.includes(t))&&nativeControl("ok")){
+       choice.targetConfirmed=true;choice.actions.push({action:"confirm-targets",ids:ui.selected.targets.map(t=>t.playerid),chain,prompt});nativeClick(nativeControl("ok"));
       }
      }
-     return {event:e.name,kind:"rhapsody-targets"};
+     return {...diagnostic(),kind:"rhapsody-targets"};
     }
     if(e.name==="chooseCard"&&(chain.some(x=>x.name==="chenLunXieZouQu"||x.skill==="chenLunXieZouQu")||prompt.includes("沉沦协奏曲"))){
      if(!choice.costConfirmed){
       if(choice.pay){
        const next=choice.pair.find(c=>c.classList.contains("selectable")&&!ui.selected.cards.includes(c));
-       if(next){ui.click.card.call(next);choice.actions.push({action:"card",id:next.cardid});}
-       if(ui.selected.cards.length===2&&choice.pair.every(c=>ui.selected.cards.includes(c))&&ui.confirm?.str?.includes("o")){
-        choice.costConfirmed=true;choice.actions.push({action:"pay",ids:ui.selected.cards.map(c=>c.cardid),chain,prompt});ui.click.ok();
+       if(next){nativeClick(next);if(ui.selected.cards.includes(next))choice.actions.push({action:"card",id:next.cardid});}
+       if(ui.selected.cards.length===2&&choice.pair.every(c=>ui.selected.cards.includes(c))&&nativeControl("ok")){
+        choice.costConfirmed=true;choice.actions.push({action:"pay",ids:ui.selected.cards.map(c=>c.cardid),chain,prompt});nativeClick(nativeControl("ok"));
        }
-      }else if(ui.confirm?.str?.includes("c")){
-       choice.costConfirmed=true;choice.actions.push({action:"decline",chain,prompt});ui.click.cancel();
+      }else if(nativeControl("cancel")){
+       choice.costConfirmed=true;choice.actions.push({action:"decline",chain,prompt});nativeClick(nativeControl("cancel"));
       }
      }
-     return {event:e.name,kind:"concerto-cost",pay:choice.pay};
+     return {...diagnostic(),kind:"concerto-cost",pay:choice.pay};
     }
    }
-   return {event:e?.name,overflow:e?.baoPai===true};
+   return diagnostic();
   });
-  if(observed.finished)break;await page.waitForTimeout(300);
+  if(observed.finished)break;
+  if(profile!=="gospel"){
+   const serialized=JSON.stringify(observed);
+   if(serialized!==lastObserved&&uiTrace.length<60){uiTrace.push(observed);lastObserved=serialized;console.log("V2_BARD_UI_TRACE",serialized);}
+  }
+  await page.waitForTimeout(300);
  }
 }
  finally{report=await page.evaluate(()=>globalThis.__v2NativeSettlementReview??null);}
@@ -231,7 +245,7 @@ try{
 finally{
  await ctx.close();await browser.close();
  assert.equal(sha(readFileSync("mode/xingBei.js","utf8")),sha(runtime),"Runtime file changed");
- writeFileSync(dir+"/results.json",JSON.stringify({runtimeHash:sha(runtime),routeHits,report,errors,failed,note:"Controlled native fixture only. Not full character, extension, resource or release acceptance."},null,2));
- console.log("V2_NATIVE_SETTLEMENT_RESULT",JSON.stringify({routeHits,report,errors,failed}));
+ writeFileSync(dir+"/results.json",JSON.stringify({runtimeHash:sha(runtime),routeHits,report,errors,failed,uiTrace,note:"Controlled native fixture only. Not full character, extension, resource or release acceptance."},null,2));
+ console.log("V2_NATIVE_SETTLEMENT_RESULT",JSON.stringify({routeHits,report,errors,failed,lastUi:uiTrace.at(-1)||null}));
 }
 assert.equal(failed,null);
