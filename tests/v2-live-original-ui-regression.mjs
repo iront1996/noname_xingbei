@@ -9,7 +9,7 @@ const sites=[
  {name:"official",base:"https://rancherjie.github.io/noname_xingbei/"},
  {name:"v2-candidate",base:"http://127.0.0.1:8765/"}
 ];
-const names=["无名杯UI优化包","百年战争·序章","十周年-噩梦人机","十周年-AI优化版","宿命挽歌","创世纪","电啸龙吟","轮回遗梦","十周年语音包","峡谷幻音","永夜残响"];
+const names=["无名杯UI优化包","百年战争·序章","百年战争·纷争","十周年-噩梦人机","十周年-AI优化版","宿命挽歌","创世纪","电啸龙吟","轮回遗梦","十周年语音包","峡谷幻音","永夜残响"];
 const sha=x=>createHash("sha256").update(x).digest("hex");
 fs.mkdirSync("artifacts/v2-live-ui",{recursive:true});
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
@@ -66,6 +66,15 @@ try{
    return Buffer.from(await r.arrayBuffer());
   }));
   assert.equal(sha(results[0]),sha(results[1]),"official extension differs from candidate "+name);
+ }
+ for(const file of ["info.json","package.js"]){
+  const path="extension/百年战争·纷争/"+file;
+  const [orig,ours]=await Promise.all(sites.map(async s=>{
+   const r=await fetch(s.base+path.split("/").map(encodeURIComponent).join("/"),{redirect:"error",signal:AbortSignal.timeout(45000)});
+   assert.equal(r.status,200,s.name+" missing mandatory new extension "+path);
+   return Buffer.from(await r.arrayBuffer());
+  }));
+  assert.equal(sha(ours),sha(orig),"Mandatory new extension metadata byte mismatch "+path);
  }
  console.log("V2_OFFICIAL_BUNDLED_EXTENSION_BYTES_PASS",names.length);
  const original=await open(sites[0]);

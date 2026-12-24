@@ -34,7 +34,8 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF_NAME" = "$REVIEW"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git rev-parse HEAD^)" = "1f6b61cdc61755aa19597371fcd5f1a24f65e9a5"
+          test "$(git rev-parse HEAD^^)" = "$BASE"
           test "$(git rev-parse "$BASE^{tree}")" = "$BASE_TREE"
           test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = "$BASE"
           test "$(git ls-remote origin "refs/heads/$BACKUP" | cut -f1)" = "$BASE"
@@ -69,6 +70,18 @@ jobs:
           git diff --stat "$BASE" HEAD > /tmp/v2-174-review/candidate-stat.txt
           git diff --no-ext-diff --no-textconv "$BASE" HEAD -- '*.js' '*.mjs' '*.ts' '*.css' '*.html' '*.json' '*.vue' > /tmp/v2-174-review/candidate-text.diff
           git rev-parse HEAD > /tmp/v2-174-review/candidate-sha.txt
+      - name: Inherit newly discovered twelfth extension with exact pinned public package inventory
+        env:
+          V2_SYNC_DISPOSABLE: '1'
+        run: |
+          set -euo pipefail
+          node tools/v2-174-extension-reconcile.mjs
+          git add -- ops/v2-official-publication.json ops/v2-safe-auto-sync.md tools/v2-upstream-sync.mjs tools/v2-published-release-sync.mjs
+          git commit -m 'sync(v2 review): inherit verified public twelfth extension inventory'
+          git diff --name-status "$BASE" HEAD > /tmp/v2-174-review/candidate-changes.txt
+          git diff --stat "$BASE" HEAD > /tmp/v2-174-review/candidate-stat.txt
+          git diff --no-ext-diff --no-textconv "$BASE" HEAD -- '*.js' '*.mjs' '*.ts' '*.css' '*.html' '*.json' '*.vue' > /tmp/v2-174-review/candidate-text.diff
+          git rev-parse HEAD > /tmp/v2-174-review/candidate-sha.txt
       - name: Verify inheritance, protected V2 features, all changed JS and complete image inventory
         run: |
           set -euo pipefail
@@ -82,6 +95,26 @@ jobs:
           node tests/v2-candidate-branch-contract.mjs
           node tests/v2-published-unavailable-contract.mjs
           test -z "$(git status --porcelain)"
+      - name: Materialize per-file high-risk review inventory (never an automatic approval)
+        run: |
+          node --input-type=module <<'NODE'
+          import {execFileSync} from "node:child_process";
+          import {readFileSync,writeFileSync} from "node:fs";
+          import {createHash} from "node:crypto";
+          const run=(...args)=>execFileSync("git",args,{encoding:"utf8",maxBuffer:50*1024*1024});
+          const base=process.env.BASE;
+          const paths=run("diff","--name-only","-z","--diff-filter=ACM",base,"HEAD").split("\0").filter(Boolean);
+          const rules={network:/\b(?:fetch|XMLHttpRequest|WebSocket|sendBeacon)\s*\(/g,dynamicExecution:/\b(?:eval|Function)\s*\(/g,storage:/\b(?:localStorage|sessionStorage|indexedDB|document\.cookie)\b/g,privileged:/\b(?:child_process|process\.env|require\s*\(|execFile|spawn\s*\()/g,html:/\b(?:innerHTML|outerHTML|insertAdjacentHTML)\b/g};
+          const evidence=[];
+          for(const path of paths.filter(p=>/\.(?:js|mjs|ts|css|json|html|vue|ya?ml)$/.test(p))){
+            const diff=run("diff","--no-ext-diff","--no-textconv","--unified=0",base,"HEAD","--",path);
+            const added=diff.split("\n").filter(line=>line.startsWith("+")&&!line.startsWith("+++")).join("\n");
+            const signals=Object.fromEntries(Object.entries(rules).map(([k,r])=>[k,[...added.matchAll(r)].length]));
+            evidence.push({path,classification:/^(?:ops|tools|tests|\.github)\//.test(path)?"review-harness-or-policy":"original-runtime-or-config",sha256:createHash("sha256").update(readFileSync(path)).digest("hex"),addedLines:added?added.split("\n").length:0,signals,decision:"MANUAL_REVIEW_REQUIRED"});
+          }
+          writeFileSync("/tmp/v2-174-review/high-risk-per-file.json",JSON.stringify({base,head:run("rev-parse","HEAD").trim(),note:"Pattern counts are triage only; no source is declared safe by this inventory.",files:evidence},null,2));
+          console.log("V2_174_RISK_INVENTORY",JSON.stringify({textFiles:evidence.length,manualReview:true}));
+          NODE
       - name: Recheck exact published bytes including all required comics and risk evidence
         run: |
           set -euo pipefail
@@ -103,6 +136,7 @@ jobs:
           npm install --prefix /tmp/v2-playwright --no-save --no-package-lock playwright@1.56.1
           node /tmp/v2-playwright/node_modules/playwright/cli.js install --with-deps chromium
       - name: Start isolated candidate loopback server
+        id: loopback
         run: |
           set -euo pipefail
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/v2-174-review/http.log 2>&1 &
@@ -118,9 +152,10 @@ jobs:
         run: node tests/v2-public-site-audit.mjs
       - name: Existing native UI Hall image cache and audio regression
         run: node tests/v2-original-ui-chromium.mjs
-      - name: Existing eleven-extension official UI regression
+      - name: Complete twelve-extension official UI regression
         run: node tests/v2-live-original-ui-regression.mjs
       - name: Native desktop and mobile comics directory reader zoom navigation and return
+        if: ${{ !cancelled() && steps.loopback.outcome == 'success' }}
         run: node tests/v2-174-comics-chromium.mjs
       - name: Seal tested candidate for isolated review only
         run: |
@@ -130,7 +165,8 @@ jobs:
           test "$(git ls-remote https://github.com/RancherJie/noname_xingbei.git refs/heads/master | cut -f1)" = "$UP"
           test -z "$(git status --porcelain --untracked-files=no)"
           mkdir -p /tmp/v2-174-sealed
-          git bundle create /tmp/v2-174-sealed/candidate.bundle "$GITHUB_SHA..HEAD"
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei_extension.git refs/heads/master | cut -f1)" = "d3e8c4b8bbca6db89d4a8b57c2dfe7e7b20fb7cf"
+          git bundle create /tmp/v2-174-sealed/candidate.bundle "$GITHUB_SHA..refs/heads/v2-sync-candidate-f743f46788d0-2026122407"
           git rev-parse HEAD > /tmp/v2-174-sealed/candidate-sha.txt
           echo 'V2_174_FULL_NONHUMAN_REVIEW_PASS_MANUAL_RELEASE_REQUIRED'
       - name: Stop loopback server
@@ -187,13 +223,15 @@ jobs:
           candidate="$(cat /tmp/v2-174-sealed/candidate-sha.txt)"
           [[ "$candidate" =~ ^[0-9a-f]{40}$ ]]
           git bundle verify /tmp/v2-174-sealed/candidate.bundle
-          git fetch --no-tags /tmp/v2-174-sealed/candidate.bundle HEAD
+          git fetch --no-tags /tmp/v2-174-sealed/candidate.bundle refs/heads/v2-sync-candidate-f743f46788d0-2026122407
           test "$(git rev-parse FETCH_HEAD)" = "$candidate"
           git merge-base --is-ancestor "$GITHUB_SHA" "$candidate"
           test -z "$(git diff --name-only "$GITHUB_SHA" "$candidate" -- .github/workflows/)"
           for p in game/preload-images.mjs game/v2-preload-gate.mjs xingbei-image-sw.js tools/v2-connect-overlay.patch tools/sync-image-manifest.mjs; do
             test "$(git rev-parse "$candidate:$p")" = "$(git rev-parse "$base:$p")"
           done
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei_extension.git refs/heads/master | cut -f1)" = "d3e8c4b8bbca6db89d4a8b57c2dfe7e7b20fb7cf"
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei.git refs/heads/master | cut -f1)" = "f743f46788d01ff45c549f468d28e859316e5725"
           auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin "$candidate:refs/heads/$review"
           echo 'V2_174_REVIEW_CANDIDATE_ONLY_PUBLISHED_MANUAL_PRODUCTION_APPROVAL_REQUIRED'
