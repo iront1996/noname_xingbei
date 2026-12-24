@@ -36,7 +36,17 @@
     "correctExistingSha256": "387855152454e5ec89a378700c9fd8b3fa7d8554ff269733778e9800c28fd10c",
     "priorOriginalPublishedByteMatch": true,
     "method": "Only change this single image literal. Preserve original game rules, code, image bytes, and configuration. Do not create case-colliding paths.",
-    "strictOldLockPreserved": true
+    "strictOldLockPreserved": true,
+    "assetDeclaration": {
+      "path": "game/asset.js",
+      "line": 130,
+      "previousBlob": "57822b36ad981c399fd49ac7f8dc0e4b19315931",
+      "previousSha256": "e1a907c747463e4ef1aa40a9ff8ab7ee229ae6ed2072087767bce06b38cb0111",
+      "oldLine": "'image/card/zhuanShu/juejie.webp',",
+      "newLine": "'image/card/zhuanShu/jueJie.webp',",
+      "preloadManifestAlreadyCorrect": true,
+      "method": "Exactly the same case-only path fix as the approved native markimage; no other resource declaration change."
+    }
   },
   "remainingNine": {
     "theme": [
@@ -463,5 +473,32 @@
     "previousPublicVisibility": "public",
     "historyDecision": "No historical ref deletion, rewrite, or repository visibility change authorized. Audit only exact integration/v2-174 candidate refs. New release candidate excludes 17 explicit restricted clips; prior public refs/history may still expose bytes. Propose separate user-approved remediation plan; ordinary fast-forward omission cannot erase reachable historical commits."
   },
-  "releaseAuthorized": false
+  "releaseAuthorized": false,
+  "revision": {
+    "immediateParent": "89797985eaa7b7d41b0e0362c4499ec5cd88f1ca",
+    "immediateParentTree": "7ab461ce2079c4a67751eb6b714bd5508cf4eb5c",
+    "firstRun": 51624814957,
+    "reason": "Same explicitly approved canonical image path also appears in original game/asset.js. Correct only that one declaration to align with repaired markimage and existing V2 preload manifest. No image byte, rule, or config change.",
+    "duplicateLiveProbe": "Exact malformed path 404; canonical URL HTTP 200 image/jpeg headers but Runner shut down before body. Keep HOLD; do not retry body indefinitely.",
+    "firstRunResults": {
+      "nativeImage": {
+        "status": 200,
+        "width": 280,
+        "height": 280,
+        "pass": true
+      },
+      "full2v2": {
+        "round": 10,
+        "pass": true
+      },
+      "full3v3": {
+        "round": 15,
+        "pass": true
+      },
+      "startupComics": "PASS",
+      "nativeSettlement": "PASS",
+      "soulLink": "TIMEOUT_90000_MS_NO_RUNTIME_ERRORS_RECORDED",
+      "extensionAndInteraction": "Skipped in sequential job after soul-link timeout; rerun independently without changing test expectations."
+    }
+  }
 }

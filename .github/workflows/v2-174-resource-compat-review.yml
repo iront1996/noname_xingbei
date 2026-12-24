@@ -183,9 +183,9 @@ jobs:
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 4
       matrix:
-        group: [startup-comics-and-markimage, settlement-interaction, full-match]
+        group: [startup-comics-and-markimage, settlement, interaction, full-match]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -228,15 +228,30 @@ jobs:
           node tests/v2-174-repaired-images.mjs
           node tests/v2-approved-lifecycle.mjs
           node tests/v2-approved-comics.mjs
-      - name: Native settlement, soul link, enabled extension, gospel and bard
-        if: matrix.group == 'settlement-interaction'
+      - name: Native settlement, soul link and enabled extension
+        if: matrix.group == 'settlement'
         run: |
+          set +e
           node tests/v2-native-settlement-review.mjs
+          n=$?
           V2_FIFTH_PROFILE=soul node tests/v2-fifth-native-review.mjs
+          s=$?
           V2_FIFTH_PROFILE=extension node tests/v2-fifth-native-review.mjs
+          e=$?
+          echo "native=$n soul=$s extension=$e"
+          test "$n" -eq 0 && test "$s" -eq 0 && test "$e" -eq 0
+      - name: Native gospel and bard payment and decline
+        if: matrix.group == 'interaction'
+        run: |
+          set +e
           V2_SIXTH_PROFILE=gospel node tests/v2-sixth-interaction-review.mjs
+          g=$?
           V2_SIXTH_PROFILE=bard-pay node tests/v2-sixth-interaction-review.mjs
+          b=$?
           V2_SIXTH_PROFILE=bard-decline node tests/v2-sixth-interaction-review.mjs
+          d=$?
+          echo "gospel=$g bard_pay=$b bard_decline=$d"
+          test "$g" -eq 0 && test "$b" -eq 0 && test "$d" -eq 0
       - name: Complete native 2v2 and 3v3 matches
         if: matrix.group == 'full-match'
         run: node tests/v2-sixth-full-match.mjs

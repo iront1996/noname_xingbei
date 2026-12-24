@@ -127,7 +127,7 @@ window.noname_asset_list=
 	'image/card/zhuanShu/yingYue.webp',
 	'image/card/zhuanShu/shiRi.webp',
 	'image/card/zhuanShu/fengXue.webp',
-	'image/card/zhuanShu/juejie.webp',
+	'image/card/zhuanShu/jueJie.webp',
 	'image/card/zhuanShu/wangQuanBaoZhu.webp',
 	'image/card/zhuanShu/luBiao.webp',
 	'image/card/zhuanShu/moRiYuYan.webp',

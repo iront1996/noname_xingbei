@@ -26,15 +26,22 @@ function localCase(){
  const img=readFileSync(p.correctExistingPath);assert.equal(blob(img),p.correctExistingGitBlob);assert.equal(hash(img),p.correctExistingSha256);
  assert.equal(local.get(p.correctExistingPath),prior.get(p.correctExistingPath));
  assert.ok(!local.has("image/card/zhuanShu/juejie.webp"));
- return {previousBlob:p.oldBlob,newBlob:blob(actual),newSha256:hash(actual),canonicalImage:p.correctExistingPath,canonicalBlob:blob(img),sha256:hash(img),exactOneLiteralOnly:true};
+ const q=p.assetDeclaration,oldAsset=execFileSync("git",["show",l.parent+":"+q.path],{maxBuffer:1024*1024});
+ assert.equal(blob(oldAsset),q.previousBlob);assert.equal(hash(oldAsset),q.previousSha256);assert.equal(oldAsset.toString("utf8").split(q.oldLine).length,2);
+ const expectedAsset=Buffer.from(oldAsset.toString("utf8").replace(q.oldLine,q.newLine),"utf8");
+ assert.deepEqual(readFileSync(q.path),expectedAsset);assert.equal(local.get(q.path),blob(expectedAsset));
+ assert.equal(readFileSync(q.path,"utf8").split(q.newLine).length,2);
+ assert.equal(local.get("game/preload-manifest.json"),prior.get("game/preload-manifest.json"));
+ assert.ok(json("game/preload-manifest.json").assets.some(x=>x.path===p.correctExistingPath));
+ return {assetDeclaration:{previousBlob:q.previousBlob,newBlob:blob(expectedAsset),newSha256:hash(expectedAsset),exactOneLiteralOnly:true},previousBlob:p.oldBlob,newBlob:blob(actual),newSha256:hash(actual),canonicalImage:p.correctExistingPath,canonicalBlob:blob(img),sha256:hash(img),exactOneLiteralOnly:true};
 }
 async function guard(){
- assert.equal(git("rev-parse","HEAD^"),l.parent);assert.equal(git("rev-parse","HEAD^^{tree}"),l.parentTree);
+ assert.equal(git("rev-parse","HEAD^"),l.revision.immediateParent);assert.equal(git("rev-parse","HEAD^^{tree}"),l.revision.immediateParentTree);assert.equal(git("rev-parse",l.parent+"^{tree}"),l.parentTree);git("merge-base","--is-ancestor",l.parent,"HEAD");
  for(const ref of ["refs/remotes/origin/feature/image-preload-cache","refs/remotes/origin/backup/v2-before-update-20261224-caa9360ad9b5"]){assert.equal(git("rev-parse",ref),l.pins.productionAndBackup);assert.equal(git("rev-parse",ref+"^{tree}"),l.pins.productionAndBackupTree);}
  assert.equal(local.get("ops/v2-174-resource-rights-closeout.json"),l.priorCloseoutLedgerBlob);
  const additions=["ops/v2-174-resource-compat-review-20261225.json","tools/v2-174-compat-review.mjs",".github/workflows/v2-174-resource-compat-review.yml"];
- assert.deepEqual(git("-c","core.quotepath=false","diff","--name-status",l.parent,"HEAD").split("\n").sort(),["M\t"+p.path,...additions.map(x=>"A\t"+x)].sort());
- for(const [path,b] of prior){if(path!==p.path)assert.equal(local.get(path),b,"Unexpected tracked difference "+path);}
+ assert.deepEqual(git("-c","core.quotepath=false","diff","--name-status",l.parent,"HEAD").split("\n").sort(),["M\t"+p.path,"M\t"+p.assetDeclaration.path,...additions.map(x=>"A\t"+x)].sort());
+ for(const [path,b] of prior){if(path!==p.path&&path!==p.assetDeclaration.path)assert.equal(local.get(path),b,"Unexpected tracked difference "+path);}
  for(const path of local.keys())if(!prior.has(path))assert.ok(additions.includes(path));
  for(const x of l.audio.removedExplicitLocalOnly)assert.ok(!local.has(x.path),x.path);
  assert.equal(a.items.filter(x=>x.presence==="MISSING").length,1124);
@@ -48,9 +55,10 @@ async function caseSource(){
  const source=await req(site+enc(p.path));assert.equal(source.status,200);
  const bytes=Buffer.from(await source.arrayBuffer());assert.equal(hash(bytes),p.oldSha256,"Original published source drift");
  assert.deepEqual(Buffer.from(bytes.toString("utf8").replace(p.oldLine,p.newLine)),readFileSync(p.path));
+ const q=p.assetDeclaration,asset=await req(site+enc(q.path));assert.equal(asset.status,200);const ab=Buffer.from(await asset.arrayBuffer());assert.equal(hash(ab),q.previousSha256);assert.deepEqual(Buffer.from(ab.toString("utf8").replace(q.oldLine,q.newLine)),readFileSync(q.path));
  const r=await req(site+enc(p.correctExistingPath));assert.equal(r.status,200);assert.match(r.headers.get("content-type")||"",/^image\//i);
  assert.deepEqual(Buffer.from(await r.arrayBuffer()),readFileSync(p.correctExistingPath));
- report.rows.push({...localEvidence,originalPublishedSourceMatchedPreviousLock:true,canonicalOriginalSiteByteMatch:true});
+ report.rows.push({...localEvidence,originalPublishedSourceMatchedPreviousLock:true,originalPublishedAssetDeclarationMatchedPreviousLock:true,canonicalOriginalSiteByteMatch:true});
 }
 async function metadata(){
  const [m,e]=await Promise.all([api(main,"commits/master"),api(ext,"commits/master")]);assert.equal(m.sha,l.pins.mainUpstream);assert.equal(e.sha,l.pins.extensionUpstream);
@@ -102,8 +110,7 @@ async function auditRefs(){
  report.historyCaveat="Read-only V2 candidate tip inventory only; prior reachable public history is not removed.";
 }
 async function approvedTextReview(){
- const r=json("artifacts/v2-final-source-review/public-text-parity.json");assert.equal(r.blocking.length,1);
- assert.equal(r.blocking[0].path,p.path);assert.match(r.blocking[0].error,/Public source differs from staged candidate/);
+ const r=json("artifacts/v2-final-source-review/public-text-parity.json");assert.equal(r.blocking.length,2);assert.deepEqual(r.blocking.map(x=>x.path).sort(),[p.path,p.assetDeclaration.path].sort());for(const x of r.blocking)assert.match(x.error,/Public source differs from staged candidate/);
  report.rows.push({oldStrictTextBlockedExactlyApprovedCaseReference:true,...localCase()});
 }
 async function browser(){
@@ -120,6 +127,6 @@ async function browser(){
   report.rows.push({...evidence,registeredNativeSkillImageDecoded:true,scope:"Real native loaded skill registration and decoded resource; not a fabricated skill event."});await ctx.close();
  }finally{await br.close();}
 }
-try{if(mode==="guard")await guard();else if(mode==="case-source")await caseSource();else if(mode==="metadata")await metadata();else if(mode==="theme")await theme();else if(mode==="duplicate-head")await duplicateHead();else if(mode==="duplicate-bytes")await duplicateBytes();else if(mode==="refs")await auditRefs();else if(mode==="approved-text")await approvedTextReview();else if(mode==="case-browser")await browser();else throw Error("Unknown review mode");}catch(e){report.errors.push({error:String(e).slice(0,1200)});}
+try{if(mode==="guard")await guard();else if(mode==="case-source")await caseSource();else if(mode==="metadata")await metadata();else if(mode==="theme")await theme();else if(mode==="duplicate-head")await duplicateHead();else if(mode==="duplicate-bytes"){report.rows.push({path:l.remainingNine.duplicate.path,decision:"HOLD",previousRun:l.revision.firstRun,reason:l.revision.duplicateLiveProbe});throw Error("Prior live byte comparison interrupted; not waived or re-requested");}else if(mode==="refs")await auditRefs();else if(mode==="approved-text")await approvedTextReview();else if(mode==="case-browser")await browser();else throw Error("Unknown review mode");}catch(e){report.errors.push({error:String(e).slice(0,1200)});}
 mkdirSync("artifacts/v2-compat-review",{recursive:true});writeFileSync("artifacts/v2-compat-review/"+id+".json",JSON.stringify(report,null,2)+"\n");
 console.log("V2_COMPAT_RESULT",JSON.stringify(report));assert.equal(report.errors.length,0,"Incomplete evidence; release HOLD");
