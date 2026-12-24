@@ -29,12 +29,14 @@ assert.equal(publication.schemaVersion, 1);
 const officialOverlay = new Set(publication.publishedTextOverlays);
 const publishedOnly = new Set(publication.publishedOnlyFiles ?? []);
 assert.ok(!officialOverlay.has("mode/xingBei.js"),"Initialization exception must never be a generic public overlay");
-assert.deepEqual([...publishedOnly].sort(), ["layout/mode/tutorial.css", "mode/tutorial-scene.js"]);
+assert.deepEqual([...publishedOnly].sort(), ["layout/mode/comics.css", "layout/mode/tutorial.css", "mode/comics.js", "mode/tutorial-scene.js"]);
+const requiredPublishedImages = new Set(publication.requiredPublishedImages ?? []);
+assert.ok(requiredPublishedImages.size > 0, "missing approved comics images");
 for (const path of publishedOnly) assert.ok(officialOverlay.has(path), "published-only file not in verified release inventory: " + path);
 const extensionPrefixes = publication.bundledExtensions.map(name => `extension/${name}/`);
 const isOfficialExtension = path => extensionPrefixes.some(prefix => path.startsWith(prefix));
 const isOfficialExtraImage = path =>
-  /^(?:image|theme)\/.+\.(?:webp|avif)$/i.test(path);
+  /^(?:image|theme)\/.+\.(?:webp|avif)$/i.test(path) && (!path.startsWith("image/comics/") || requiredPublishedImages.has(path));
 const isPublishedException = path => officialOverlay.has(path) || isOfficialExtension(path) || isOfficialExtraImage(path);
 const protectedExact = new Set([
   "mode/connect.js",
@@ -102,6 +104,11 @@ function verify(upstreamSha) {
   assert.equal(state.upstream.sha, upstreamSha, "pinned upstream SHA must match");
   const theirs = tracked(upstreamSha);
   const ours = tracked("HEAD");
+  const requiredNewExtension = new Set(publication.requiredPublishedExtensionFiles ?? []);
+  for (const p of requiredNewExtension) assert.ok(ours.has(p), "Missing required published extension file: "+p);
+  if (requiredNewExtension.size) for (const p of ours.keys()) if (p.startsWith("extension/百年战争·纷争/")) assert.ok(requiredNewExtension.has(p), "New unreviewed extension file: "+p);
+  for (const path of requiredPublishedImages) assert.ok(ours.has(path), "missing required published image: " + path);
+  for (const path of ours.keys()) if (path.startsWith("image/comics/")) assert.ok(requiredPublishedImages.has(path), "unapproved comics asset: " + path);
   for (const [path, sha] of theirs) {
     if (isOwned(path)) continue;
     if (officialOverlay.has(path)) {

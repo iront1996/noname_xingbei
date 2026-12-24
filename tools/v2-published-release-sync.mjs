@@ -76,6 +76,10 @@ async function remote(path, required) {
   throw new Error("unreachable " + path);
 }
 const tasks = pub.publishedTextOverlays.map(path => ({ path, kind: "published-source", required: true }));
+for (const path of pub.requiredPublishedImages ?? []) {
+  assert.match(path, /^image\/comics\/[a-z0-9-]+\.webp$/);
+  tasks.push({ path, kind: "published-image", required: true });
+}
 for (const name of pub.bundledExtensions) {
   tasks.push({ path: "extension/" + name + "/extension.js", kind: "published-extension", required: true });
   for (const file of ["package.js", "info.json"]) {
@@ -131,6 +135,24 @@ const jobs = Array.from({ length: 4 }, async () => {
   }
 });
 await Promise.all(jobs);
+if (pub.requiredPublishedExtensionFiles?.length) {
+  const root = 'extension/百年战争·纷争/';
+  const packageText = readFileSync(root+'package.js','utf8');
+  const match = /^\s*extension\[(?:"百年战争·纷争"|'百年战争·纷争')\]\s*=\s*(\{[\s\S]*\})\s*;?\s*$/.exec(packageText);
+  assert.ok(match,'Unrecognized public extension package: review required');
+  const pkg=JSON.parse(match[1]);
+  assert.deepEqual(pkg.files.map(p=>root+p).sort(),[...pub.requiredPublishedExtensionFiles].sort(),'Published extension inventory changed: review required');
+  for (const path of pub.requiredPublishedExtensionFiles) assert.ok(existsSync(path),'Missing required tracked extension resource: '+path);
+}
+// Any changed chapter or unreviewed dependency is a manual-review hold.
+if (pub.requiredPublishedImages?.length) {
+  const expected = [...pub.requiredPublishedImages].sort();
+  const chapters = [...readFileSync("mode/comics.js","utf8").matchAll(/\bimage\s*:\s*["']([a-z0-9-]+\.webp)["']/g)].map(x=>"image/comics/"+x[1]);
+  assert.deepEqual([...chapters,"image/comics/cover.webp"].sort(),expected,"New comics chapter requires source review");
+  const listed = [...readFileSync("game/asset.js","utf8").matchAll(/["'](image\/comics\/[^"']+)["']/g)].map(x=>x[1]).sort();
+  assert.deepEqual(listed,expected,"New comics asset inventory requires source review");
+  for (const path of ["mode/comics.js","layout/mode/comics.css"]) assert.ok(readFileSync("game/source.js","utf8").includes(path),"Required official source missing "+path);
+}
 mkdirSync("/tmp/v2-auto-sync", { recursive: true });
 writeFileSync("/tmp/v2-auto-sync/publication.json", JSON.stringify(report, null, 2));
 // A later --check must never erase risks discovered during --sync.

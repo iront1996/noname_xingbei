@@ -3,7 +3,7 @@
   "upstream": {
     "repository": "RancherJie/noname_xingbei",
     "branch": "master",
-    "sha": "27ad858dbeea5da35fc434cc226b0302792d2ba3"
+    "sha": "f743f46788d01ff45c549f468d28e859316e5725"
   },
-  "previousUpstreamSha": "abd687ff7237c24a1fcd05b6524309c73b9cb818"
+  "previousUpstreamSha": "27ad858dbeea5da35fc434cc226b0302792d2ba3"
 }
