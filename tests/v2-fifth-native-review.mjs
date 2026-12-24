@@ -130,14 +130,26 @@ try{
  const page=await ctx.newPage();
  page.on("dialog",d=>/GPL|开源声明|触屏|触摸/.test(d.message())?d.accept():d.dismiss());
  page.on("pageerror",e=>{errors.push({message:String(e),stack:e.stack});console.log("V2_NATIVE_PAGEERROR",String(e));});
- page.on("console",m=>{if(m.text().startsWith("V2_NATIVE_SETTLEMENT_CASE"))console.log(m.text());});
+ page.on("console",m=>{if(m.text().startsWith("V2_NATIVE_SETTLEMENT_CASE")||/百年战争·纷争|扩展资源准备失败/.test(m.text()))console.log("V2_BROWSER",m.text().slice(0,2000));});
+ page.on("requestfailed",req=>{if(decodeURIComponent(req.url()).includes("百年战争·纷争")&&!/\.(mp3|ogg|wav)$/i.test(req.url()))console.log("V2_EXTENSION_REQUEST_FAILED",req.url(),req.failure()?.errorText);});
  await page.goto(base,{waitUntil:"domcontentloaded",timeout:60000});
  const skip=page.getByText("跳过向导",{exact:true}).filter({visible:true});
  await skip.waitFor({state:"visible",timeout:90000});
  if(profile==="soul")await page.evaluate(async()=>{const {game}=await import("/noname.js");game.saveConfig("versus_mode","three","xingBei");game.saveConfig("choose_number",5,"xingBei");});
- else {await page.evaluate(async()=>{const {game}=await import("/noname.js");game.saveConfig("extension_百年战争·纷争_enable",true);game.saveExtensionConfig("百年战争·纷争","voiceAudio",false);});await page.reload({waitUntil:"domcontentloaded",timeout:60000});await skip.waitFor({state:"visible",timeout:90000});}
- await skip.click();
+ else {
+  const saved=await page.evaluate(async()=>{const {game,lib}=await import("/noname.js");game.saveConfig("extension_百年战争·纷争_enable",true);game.saveExtensionConfig("百年战争·纷争","voiceAudio",false);return {enabled:lib.config["extension_百年战争·纷争_enable"],voice:game.getExtensionConfig("百年战争·纷争","voiceAudio")};});
+  console.log("V2_EXTENSION_SAVED",JSON.stringify(saved));assert.equal(saved.enabled,true);assert.equal(saved.voice,false);
+  await page.reload({waitUntil:"domcontentloaded",timeout:60000});
+ }
  const choose=page.getByText("选择角色",{exact:true}).filter({visible:true});
+ // A native reload may already advance past the tutorial. Accept only an
+ // observed original tutorial or character-selection UI, never a fabricated result.
+ if(profile==="extension"){
+  try{await skip.or(choose).first().waitFor({state:"visible",timeout:60000});}catch(e){
+   const observed=await page.evaluate(async()=>{const {lib,game,_status}=await import("/noname.js");return {enabled:lib.config["extension_百年战争·纷争_enable"],voice:game.getExtensionConfig("百年战争·纷争","voiceAudio"),mode:lib.config.mode,registered:Object.keys(lib.character).filter(k=>k.startsWith("bnzz_fz_")).length,event:_status.event?.name,body:document.body.innerText.slice(0,1600)};}).catch(e=>({error:String(e)}));console.log("V2_EXTENSION_RELOAD_STATE",JSON.stringify(observed));await page.screenshot({path:dir+"/reload-state.png"}).catch(()=>{});throw e;
+  }
+ }
+ if(await skip.isVisible())await skip.click();
  await choose.waitFor({state:"visible",timeout:45000});
  const selectable=page.locator(".dialog .button.selectable").filter({visible:true}).first();
  await selectable.waitFor({state:"visible",timeout:15000});await selectable.click();

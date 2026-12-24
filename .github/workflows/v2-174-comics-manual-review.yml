@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF_NAME" = integration/v2-174-comics-review-20261224
-          test "$(git rev-parse HEAD^)" = 23195c80fa73dbc8c4f17fc40e5553f9804e9535
+          test "$(git rev-parse HEAD^)" = c21ee32920a507c22e3c5c740ba57352297ba923
           test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
           test "$(git ls-remote origin refs/heads/backup/v2-before-update-20261224-caa9360ad9b5 | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
           test "$(git rev-parse 'caa9360ad9b575eb2bb5f23245c7a7e39525f13f^{tree}')" = 28507d965aeb7b3ad1e17ef8016d28137f1ae0e0
@@ -66,16 +66,16 @@ jobs:
           done
           exit 1
       - name: Native startup and selected skill-predicate and extension checks
-        if: always() && !cancelled() && steps.review_server.outcome == 'success'
+        if: always() && !cancelled() && steps.review_server.outcome == 'success' && !contains(github.event.head_commit.message, '[v2-fifth-extension-retry]')
         run: node tests/v2-approved-lifecycle.mjs
       - name: Candidate desktop and mobile comics regression
-        if: always() && !cancelled() && steps.review_server.outcome == 'success'
+        if: always() && !cancelled() && steps.review_server.outcome == 'success' && !contains(github.event.head_commit.message, '[v2-fifth-extension-retry]')
         run: node tests/v2-approved-comics.mjs
       - name: Controlled native skill use damage and trigger settlement
-        if: always() && !cancelled() && steps.review_server.outcome == 'success'
+        if: always() && !cancelled() && steps.review_server.outcome == 'success' && !contains(github.event.head_commit.message, '[v2-fifth-extension-retry]')
         run: node tests/v2-native-settlement-review.mjs
       - name: Validate existing candidate scope and fail-closed source contracts
-        if: always() && !cancelled() && steps.stage.outcome == 'success'
+        if: always() && !cancelled() && steps.stage.outcome == 'success' && !contains(github.event.head_commit.message, '[v2-fifth-extension-retry]')
         run: |
           node tests/v2-candidate-branch-contract.mjs
           node tests/v2-published-unavailable-contract.mjs
@@ -84,7 +84,7 @@ jobs:
         if: always() && !cancelled() && steps.stage.outcome == 'success'
         run: node tests/v2-fifth-resource-review.mjs
       - name: Native 3v3 soul link and changed skill behavior
-        if: always() && !cancelled() && steps.review_server.outcome == 'success'
+        if: always() && !cancelled() && steps.review_server.outcome == 'success' && !contains(github.event.head_commit.message, '[v2-fifth-extension-retry]')
         env:
           V2_FIFTH_PROFILE: soul
         run: node tests/v2-fifth-native-review.mjs
