@@ -1,0 +1,256 @@
+name: V2 gameplay-only final adjudication and acceptance (NO RELEASE)
+on:
+  push:
+    branches:
+      - 'integration/v2-174-gameplay-final-review-20261225'
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/v2-174-gameplay-final-review.mjs tree
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-final-tree
+          path: artifacts/v2-gameplay-final/
+          if-no-files-found: error
+  policy-and-cache:
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute read-only verification
+        run: |
+          node tests/v2-gameplay-sync-policy.mjs
+          node tests/v2-candidate-branch-contract.mjs
+          node tests/v2-published-unavailable-contract.mjs
+          node tools/sync-image-manifest.mjs --check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-final-policy
+          path: artifacts/
+          if-no-files-found: warn
+  original-git-metadata:
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute read-only verification
+        run: |
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei.git refs/heads/master | cut -f1)" = "f743f46788d01ff45c549f468d28e859316e5725"
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei_extension.git refs/heads/master | cut -f1)" = "d3e8c4b8bbca6db89d4a8b57c2dfe7e7b20fb7cf"
+          node tools/v2-gameplay-sync-policy.mjs plan f743f46788d01ff45c549f468d28e859316e5725 d3e8c4b8bbca6db89d4a8b57c2dfe7e7b20fb7cf
+          node tools/v2-174-gameplay-final-review.mjs metadata
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-final-original-git
+          path: artifacts/
+          if-no-files-found: warn
+  public-text:
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute read-only verification
+        run: |
+          node tests/v2-174-gameplay-public-text.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-final-public-text
+          path: artifacts/
+          if-no-files-found: warn
+  nine-public-paths:
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute read-only verification
+        run: |
+          node tools/v2-174-gameplay-final-review.mjs nine-site
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-final-nine
+          path: artifacts/
+          if-no-files-found: warn
+  public-visuals:
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        batch: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/v2-174-gameplay-final-review.mjs images ${{ matrix.batch }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-final-visuals-${{ matrix.batch }}
+          path: artifacts/v2-gameplay-final/
+          if-no-files-found: error
+  browser-regression:
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        group: [startup-comics-and-markimage, settlement, interaction, full-match, visual-settings]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install unchanged isolated Chromium
+        run: |
+          mkdir -p /tmp/v2-playwright
+          npm install --prefix /tmp/v2-playwright --no-save --no-package-lock playwright@1.56.1
+          node /tmp/v2-playwright/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Serve candidate on loopback (no audio or video served)
+        run: |
+          cat >/tmp/v2-compat-server.py <<'PY'
+          import http.server, urllib.parse, re
+          class Handler(http.server.SimpleHTTPRequestHandler):
+              def send_head(self):
+                  path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+                  if re.search(r'\.(mp3|ogg|oga|wav|m4a|aac|flac|opus|mp4|webm|m3u8|mid|midi)(?:$)', path, flags=re.I):
+                      self.send_error(403, "Media blocked during acceptance")
+                      return None
+                  return super().send_head()
+          http.server.ThreadingHTTPServer(("127.0.0.1",8765), Handler).serve_forever()
+          PY
+          python3 /tmp/v2-compat-server.py >/tmp/v2-compat-http.log 2>&1 &
+          echo $! >/tmp/v2-compat-http.pid
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/game/update.js >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Real loaded skill and exact canonical image decode
+        if: matrix.group == 'startup-comics-and-markimage'
+        run: node tools/v2-174-compat-review.mjs case-browser
+      - name: Desktop/mobile startup, images and comics
+        if: matrix.group == 'startup-comics-and-markimage'
+        run: |
+          node tests/v2-174-repaired-images.mjs
+          node tests/v2-approved-lifecycle.mjs
+          node tests/v2-approved-comics.mjs
+      - name: Native settlement, soul link and enabled extension
+        if: matrix.group == 'settlement'
+        run: |
+          set +e
+          node tests/v2-native-settlement-review.mjs
+          n=$?
+          V2_FIFTH_PROFILE=soul node tests/v2-fifth-native-review.mjs
+          s=$?
+          V2_FIFTH_PROFILE=extension node tests/v2-fifth-native-review.mjs
+          e=$?
+          echo "native=$n soul=$s extension=$e"
+          test "$n" -eq 0 && test "$s" -eq 0 && test "$e" -eq 0
+      - name: Native gospel and bard payment and decline
+        if: matrix.group == 'interaction'
+        run: |
+          set +e
+          V2_SIXTH_PROFILE=gospel node tests/v2-sixth-interaction-review.mjs
+          g=$?
+          V2_SIXTH_PROFILE=bard-pay node tests/v2-sixth-interaction-review.mjs
+          b=$?
+          V2_SIXTH_PROFILE=bard-decline node tests/v2-sixth-interaction-review.mjs
+          d=$?
+          echo "gospel=$g bard_pay=$b bard_decline=$d"
+          test "$g" -eq 0 && test "$b" -eq 0 && test "$d" -eq 0
+      - name: Complete native 2v2 and 3v3 matches
+        if: matrix.group == 'full-match'
+        run: node tests/v2-sixth-full-match.mjs
+      - name: Saved cosmetic settings and native gameplay impact
+        if: matrix.group == 'visual-settings'
+        run: node tests/v2-174-gameplay-theme-impact.mjs
+      - name: Verify exact committed checkout
+        if: always()
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Close isolated server
+        if: always()
+        run: test ! -f /tmp/v2-compat-http.pid || kill "$(cat /tmp/v2-compat-http.pid)" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-final-browser-${{ matrix.group }}
+          path: artifacts/
+          if-no-files-found: error
+  release-hold:
+    needs: [guard, policy-and-cache, original-git-metadata, public-text, nine-public-paths, public-visuals, browser-regression]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Await explicit publication approval
+        env:
+          GUARD: ${{ needs.guard.result }}
+          POLICY: ${{ needs.policy-and-cache.result }}
+          METADATA: ${{ needs.original-git-metadata.result }}
+          TEXT: ${{ needs.public-text.result }}
+          NINE: ${{ needs.nine-public-paths.result }}
+          VISUALS: ${{ needs.public-visuals.result }}
+          BROWSER: ${{ needs.browser-regression.result }}
+        run: |
+          echo "guard=$GUARD policy=$POLICY metadata=$METADATA text=$TEXT nine=$NINE visuals=$VISUALS browser=$BROWSER"
+          for result in "$GUARD" "$POLICY" "$METADATA" "$TEXT" "$NINE" "$VISUALS" "$BROWSER"; do
+            test "$result" = success || { echo 'HOLD: incomplete or failed verification'; exit 1; }
+          done
+          echo 'ALL_SCOPED_CHECKS_PASS; HOLD_PENDING_EXPLICIT_USER_APPROVAL; no release operation'
+          exit 1

@@ -1,239 +1,149 @@
-name: V2 controlled upstream and public-release auto-sync
+name: V2 controlled gameplay-only upstream and public-site review
 on:
   push:
     branches:
       - 'v2-sync-candidate-*'
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: v2-original-upstream-safe-release
   cancel-in-progress: false
 jobs:
-  prepare-validate-and-release:
+  preflight:
     if: github.repository == 'iront1996/noname_xingbei'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 5
+    outputs:
+      upstream: ${{ steps.pin.outputs.upstream }}
+      extension: ${{ steps.pin.outputs.extension }}
     steps:
-      - name: Checkout disposable V2 candidate
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Node 22
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check upstream and V2 ref leases
-        id: preflight
+      - name: Check exact no-tree-change trigger and source leases
+        id: pin
         shell: bash
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = 'iront1996/noname_xingbei'
           test "$(git branch --show-current)" = "$GITHUB_REF_NAME"
           upstream="$(git ls-remote https://github.com/RancherJie/noname_xingbei.git refs/heads/master | cut -f1)"
-          test "$(printf '%s' "$upstream" | wc -c)" -eq 40
-          # One shared name+upstream policy for this preflight and --prepare.
-          # Accept SHA-only legacy refs or exactly one UTC YYYYMMDDHH suffix.
-          node tools/v2-upstream-sync.mjs --check-branch "$GITHUB_REF_NAME" "$upstream"
+          extension="$(git ls-remote https://github.com/RancherJie/noname_xingbei_extension.git refs/heads/master | cut -f1)"
           baseline="$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)"
+          test "$(printf '%s' "$upstream" | wc -c)" -eq 40
+          test "$(printf '%s' "$extension" | wc -c)" -eq 40
           test "$(printf '%s' "$baseline" | wc -c)" -eq 40
-          # The scheduled trigger creates a no-tree-change child of the current V2 head.
-          test "$(git rev-parse HEAD^)" = "$baseline" || { echo 'Stale or untrusted V2 candidate'; exit 1; }
+          node tools/v2-upstream-sync.mjs --check-branch "$GITHUB_REF_NAME" "$upstream"
+          test "$(git rev-parse HEAD^)" = "$baseline"
           test "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse "$baseline^{tree}")"
-          old="$(node -p 'require("./ops/v2-sync-state.json").upstream.sha')"
-          git fetch --no-tags https://github.com/RancherJie/noname_xingbei.git "$upstream"
-          printf 'BASE_SHA=%s\nUPSTREAM_SHA=%s\nOLD_UPSTREAM_SHA=%s\n' "$baseline" "$upstream" "$old" >> "$GITHUB_ENV"
-          if test "$old" != "$upstream"; then
-            echo 'CHANGED=true' >> "$GITHUB_ENV"
-            echo 'Original Git revision changed'
-          elif node tools/v2-published-release-sync.mjs --check "$old" "$upstream"; then
-            if test "$(node -p 'require("/tmp/v2-auto-sync/publication.json").unverifiedOptional.length')" -gt 0; then
-              echo 'CHANGED=true' >> "$GITHUB_ENV"
-              echo 'Original public release has unverified optional resources; candidate requires review'
-            else
-              echo 'CHANGED=false' >> "$GITHUB_ENV"
-              echo 'No original-source or public-release changes'
-            fi
-          else
-            echo 'CHANGED=true' >> "$GITHUB_ENV"
-            echo 'Published original website changed or failed closed'
-          fi
-      - name: Prepare complete upstream inheritance, fail closed on overlay conflict
-        if: env.CHANGED == 'true'
+          node tools/v2-gameplay-sync-policy.mjs guard "$baseline" "$GITHUB_SHA"
+          printf 'upstream=%s\nextension=%s\n' "$upstream" "$extension" >> "$GITHUB_OUTPUT"
+  source-scope-plan:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare original Git tree metadata only (no upstream blobs)
         env:
-          V2_SYNC_DISPOSABLE: '1'
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name 'V2 Sync CI'
-          git config user.email 'v2-sync@users.noreply.github.com'
-          node tools/v2-upstream-sync.mjs --prepare "$UPSTREAM_SHA"
-      - name: Skip publication-only fetch false alarms
-        if: env.CHANGED == 'true'
-        shell: bash
-        run: |
-          if test "$OLD_UPSTREAM_SHA" = "$UPSTREAM_SHA" &&
-             test "$(node -p 'const r=require("/tmp/v2-auto-sync/publication.json"); r.changed.length===0 && r.risky.length===0 ? "yes" : "no"')" = yes; then
-            echo 'CHANGED=false' >> "$GITHUB_ENV"
-            echo 'No changed resources; do not release a no-op'
-          fi
-      - name: Validate source parity and image manifest
-        if: env.CHANGED == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          node tools/v2-upstream-sync.mjs --verify "$UPSTREAM_SHA"
-          node tools/sync-image-manifest.mjs --check
-          for f in mode/connect.js game/v2-preload-gate.mjs game/preload-images.mjs tools/v2-upstream-sync.mjs tools/v2-published-release-sync.mjs; do node --check "$f"; done
-          node tools/v2-published-release-sync.mjs --check "$OLD_UPSTREAM_SHA" "$UPSTREAM_SHA"
-          while IFS= read -r p; do
-            case "$p" in
-              *.js|*.mjs) node --check "$p" ;;
-            esac
-          done < <(git diff --name-only "$BASE_SHA" HEAD -- '*.js' '*.mjs')
-          test -z "$(git status --porcelain)"
-      - name: Fetch exact original Git revision for deployed source audit
-        if: env.CHANGED == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p /tmp/v2-original-source
-          git -C /tmp/v2-original-source init --quiet
-          git -C /tmp/v2-original-source remote add origin https://github.com/RancherJie/noname_xingbei.git
-          git -C /tmp/v2-original-source fetch --depth 1 origin "$UPSTREAM_SHA"
-          git -C /tmp/v2-original-source checkout --quiet --detach FETCH_HEAD
-          test "$(git -C /tmp/v2-original-source rev-parse HEAD)" = "$UPSTREAM_SHA"
-      - name: Install disposable Chromium for end-to-end V2 UI and cache checks
-        if: env.CHANGED == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p /tmp/v2-playwright
-          npm install --prefix /tmp/v2-playwright --no-save --no-package-lock playwright@1.56.1
-          node /tmp/v2-playwright/node_modules/playwright/cli.js install --with-deps chromium
-      - name: Start isolated local HTTP server
-        if: env.CHANGED == 'true'
-        shell: bash
-        run: |
-          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/v2-sync-http.log 2>&1 &
-          echo $! > /tmp/v2-sync-http.pid
-          for i in {1..25}; do
-            if curl -fsS http://127.0.0.1:8765/game/update.js >/dev/null; then exit 0; fi
-            sleep 1
-          done
-          exit 1
-      - name: Audit published original scripts, config and style with local V2 candidate
-        if: env.CHANGED == 'true'
-        env:
-          V2_AUDIT_BASE_URL: http://127.0.0.1:8765/
-        run: node tests/v2-public-site-audit.mjs
-      - name: Verify genuine original mode choices, V2 Hall default and decoded image cache
-        if: env.CHANGED == 'true'
-        run: |
-          node tests/v2-original-ui-chromium.mjs
-          node tests/v2-live-original-ui-regression.mjs
-      - name: Stop local HTTP server
+          UPSTREAM_SHA: ${{ needs.preflight.outputs.upstream }}
+          EXTENSION_SHA: ${{ needs.preflight.outputs.extension }}
+        run: node tools/v2-gameplay-sync-policy.mjs plan "$UPSTREAM_SHA" "$EXTENSION_SHA"
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          if test -f /tmp/v2-sync-http.pid; then kill "$(cat /tmp/v2-sync-http.pid)" || true; fi
-      - name: Determine low-risk or game-code update
-        if: env.CHANGED == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          candidate="$(git rev-parse HEAD)"
-          printf 'NEW_SHA=%s\n' "$candidate" >> "$GITHUB_ENV"
-          risky=false
-          while IFS= read -r path; do
-            case "$path" in
-              README*|*.md|.gitignore|image/*.png|image/*.jpg|image/*.jpeg|image/*.webp|image/*.gif|image/*.avif|theme/*.png|theme/*.jpg|theme/*.jpeg|theme/*.webp|audio/*.mp3|audio/*.ogg|audio/*.wav) ;;
-              *) echo "GAME_CODE_REQUIRES_REVIEW: $path"; risky=true ;;
-            esac
-          done < <(git diff --name-only "$OLD_UPSTREAM_SHA" "$UPSTREAM_SHA")
-          # Treat any unresolved optional HTTP errors as a mandatory review hold.
-          # Check both prepare and subsequent check reports: a later retry may
-          # succeed, but that must not erase an earlier unverified asset.
-          node -e '
-            const fs=require("node:fs");
-            const paths=["/tmp/v2-auto-sync/prepare-publication.json","/tmp/v2-auto-sync/publication.json"];
-            let all=[];
-            for(const p of paths) {
-              if(!fs.existsSync(p)) throw Error("Missing V2 release evidence "+p);
-              const r=JSON.parse(fs.readFileSync(p,"utf8"));
-              if(!Array.isArray(r.risky)) throw Error("Malformed risk evidence "+p);
-              all.push(...r.risky);
-            }
-            fs.writeFileSync("/tmp/v2-auto-sync/all-risks.txt",all.join("\n"));
-          '
-          if test -s /tmp/v2-auto-sync/all-risks.txt; then
-            echo 'REVIEW_REQUIRED: published scripts, extensions, or unverified optional resources'
-            node -e 'for(const p of ["/tmp/v2-auto-sync/prepare-publication.json","/tmp/v2-auto-sync/publication.json"]) console.log(p,require(p).risky)'
-            risky=true
-          fi
-          printf 'RISKY=%s\n' "$risky" >> "$GITHUB_ENV"
-      - name: Publish tested candidate branch only
-        if: env.CHANGED == 'true'
+        with:
+          name: gameplay-source-plan
+          path: artifacts/v2-gameplay-auto/
+          if-no-files-found: error
+  public-text:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recheck original public gameplay source even if Git SHA is unchanged
+        run: node tests/v2-174-gameplay-public-text.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-public-text
+          path: artifacts/v2-gameplay-public-text/
+          if-no-files-found: error
+  public-visuals:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        batch: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read-only check of verified gameplay visual inventory
+        run: node tools/v2-174-gameplay-final-review.mjs images ${{ matrix.batch }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-public-visuals-${{ matrix.batch }}
+          path: artifacts/v2-gameplay-final/
+          if-no-files-found: error
+  public-compatibility:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/v2-174-gameplay-final-review.mjs nine-site
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-public-compatibility
+          path: artifacts/v2-gameplay-final/
+          if-no-files-found: error
+  outcome:
+    needs: [preflight, source-scope-plan, public-text, public-visuals, public-compatibility]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: No automatic production materialization or publication
         env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
+          PREFLIGHT: ${{ needs.preflight.result }}
+          PLAN: ${{ needs.source-scope-plan.result }}
+          TEXT: ${{ needs.public-text.result }}
+          VISUALS: ${{ needs.public-visuals.result }}
+          COMPAT: ${{ needs.public-compatibility.result }}
         run: |
-          set -euo pipefail
-          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin "HEAD:refs/heads/$GITHUB_REF_NAME"
-          echo 'Isolated candidate updated after all checks'
-      - name: Hold game-code updates for review; no production write
-        if: env.CHANGED == 'true' && env.RISKY == 'true'
-        run: |
-          echo 'Upstream gameplay, UI or published extension changed. Production HELD for additional review.'
-          echo "Candidate: $GITHUB_REF_NAME"
-          echo 'NO AUTO RELEASE of unverified game rules.'
-      - name: Release low-risk updates only by fast-forward, with backup
-        if: env.CHANGED == 'true' && env.RISKY == 'false'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = "$BASE_SHA"
-          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          backup="refs/heads/backup/v2-auto-before-$(printf %s "$NEW_SHA" | cut -c1-12)"
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin "$BASE_SHA:$backup"
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin "HEAD:refs/heads/feature/image-preload-cache"
-          echo 'V2_PRODUCTION_PUBLISHED_BY_FAST_FORWARD'
-      - name: Confirm Cloudflare public content or rollback low-risk update
-        if: env.CHANGED == 'true' && env.RISKY == 'false'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          origin='https://feature-image-preload-cache.xingbei-play.pages.dev'
-          ok=false
-          for i in {1..36}; do
-            if curl --fail --silent --show-error "$origin/game/update.js?release=$NEW_SHA" -o /tmp/v2-live-update.js &&
-               curl --fail --silent --show-error "$origin/game/preload-manifest.json?release=$NEW_SHA" -o /tmp/v2-live-images.json &&
-               cmp -s game/update.js /tmp/v2-live-update.js &&
-               cmp -s game/preload-manifest.json /tmp/v2-live-images.json &&
-               curl --fail --silent --show-error "$origin/noname/init/index.js?release=$NEW_SHA" -o /tmp/v2-live-init.js &&
-               cmp -s noname/init/index.js /tmp/v2-live-init.js; then
-              ok=true
-              break
-            fi
-            sleep 10
+          echo "releaseAuthorized=false; read-only candidate evidence only"
+          for result in "$PREFLIGHT" "$PLAN" "$TEXT" "$VISUALS" "$COMPAT"; do
+            test "$result" = success || { echo 'REVIEW_REQUIRED: source changes or incomplete evidence'; exit 1; }
           done
-          if test "$ok" = true; then
-            echo 'V2_PRODUCTION_PUBLIC_HEALTH_PASS'
-            exit 0
-          fi
-          echo 'V2 Cloudflare health not confirmed; attempting non-force rollback'
-          test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = "$NEW_SHA" || {
-            echo 'Production ref changed; refusing rollback over another update'; exit 1;
-          }
-          git config user.name 'V2 Auto Rollback'
-          git config user.email 'v2-rollback@users.noreply.github.com'
-          oldtree="$(git rev-parse "$BASE_SHA^{tree}")"
-          rollback="$(git commit-tree "$oldtree" -p "$NEW_SHA" -m 'revert(v2): restore previous safe V2 tree after unconfirmed Cloudflare health')"
-          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin "$rollback:refs/heads/feature/image-preload-cache"
-          echo 'V2_PRODUCTION_ROLLBACK_COMMITTED'
-          exit 1
+          echo 'NO_SCOPED_UPDATE: no verified non-audio changes in monitored scope; no write'

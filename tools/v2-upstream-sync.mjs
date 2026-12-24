@@ -250,7 +250,7 @@ function prepare(upstreamSha) {
   }));
 }
 const cmd = process.argv[2], upstreamSha = process.argv[3];
-if (cmd === "--prepare" && upstreamSha) prepare(upstreamSha);
+if (cmd === "--prepare" && upstreamSha) throw Error("Legacy whole-tree acquisition disabled by V2 gameplay-only policy; use controlled metadata/public review");
 else if (cmd === "--verify" && upstreamSha) verify(upstreamSha);
 else if (cmd === "--check-branch" && upstreamSha && process.argv[4]) {
   assertCandidateBranch(upstreamSha, process.argv[4]);

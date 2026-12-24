@@ -9,6 +9,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { createHash } from "node:crypto";
+import { isEligiblePublicPath, isExcludedMedia } from "./v2-gameplay-sync-policy.mjs";
 
 const [mode, oldUpstream, newUpstream] = process.argv.slice(2);
 if (!["--sync", "--check"].includes(mode) ||
@@ -20,6 +21,7 @@ const pub = JSON.parse(readFileSync("ops/v2-official-publication.json", "utf8"))
 assert.equal(pub.schemaVersion, 1);
 const branch = execFileSync("git", ["branch", "--show-current"], { encoding: "utf8" }).trim();
 if (mode === "--sync") {
+  throw Error("Legacy publication materialization disabled by V2 gameplay-only policy; review candidate first");
   assert.equal(process.env.V2_SYNC_DISPOSABLE, "1", "mutations are disposable candidate only");
   assert.match(branch, /^v2-sync-candidate-[a-f0-9]{12}(?:-[a-zA-Z0-9-]+)?$/, "wrong worktree");
 }
@@ -31,17 +33,20 @@ const report = {
 };
 
 async function remote(path, required) {
+  assert.ok(isEligiblePublicPath(path), "Excluded or unapproved public media path");
   const url = pub.originalWebsite + path.split("/").map(encodeURIComponent).join("/") +
     "?v2_publication=" + sentinel;
   for (let attempt = 0; attempt < 6; attempt++) {
     let response;
     try {
-      response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(25000) });
+      response = await fetch(url, { redirect: "error", cache: "no-store", signal: AbortSignal.timeout(25000) });
       if (response.status === 404 && !required) {
         report.missingOptional.push(path);
         return null;
       }
       if (!response.ok) throw new Error("HTTP " + response.status + " " + path);
+      const mime = response.headers.get("content-type") || "";
+      if (/^(?:audio|video)\//i.test(mime)) throw Error("invalid media content type");
       const length = Number(response.headers.get("content-length") || 0);
       if (length > 30 * 1024 * 1024) throw new Error("resource too large " + path);
       const content = Buffer.from(await response.arrayBuffer());
@@ -114,7 +119,7 @@ for (const path of publishedFiles) {
   }
 }
 const seen = new Set();
-const distinctTasks = tasks.filter(task => !seen.has(task.path) && seen.add(task.path));
+const distinctTasks = tasks.filter(task => isEligiblePublicPath(task.path) && !seen.has(task.path) && seen.add(task.path));
 if (distinctTasks.length > 1700) throw new Error("unreviewed public asset inventory size");
 let cursor = 0;
 const jobs = Array.from({ length: 4 }, async () => {
@@ -142,7 +147,7 @@ if (pub.requiredPublishedExtensionFiles?.length) {
   assert.ok(match,'Unrecognized public extension package: review required');
   const pkg=JSON.parse(match[1]);
   assert.deepEqual(pkg.files.map(p=>root+p).sort(),[...pub.requiredPublishedExtensionFiles].sort(),'Published extension inventory changed: review required');
-  for (const path of pub.requiredPublishedExtensionFiles) assert.ok(existsSync(path),'Missing required tracked extension resource: '+path);
+  for (const path of pub.requiredPublishedExtensionFiles.filter(p => !isExcludedMedia(p))) assert.ok(existsSync(path),'Missing required tracked extension resource: '+path);
 }
 // Any changed chapter or unreviewed dependency is a manual-review hold.
 if (pub.requiredPublishedImages?.length) {

@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "date": "2026-12-25",
+  "branch": "integration/v2-174-gameplay-final-review-20261225",
+  "parent": "7501de68eb0a878816ccb4d4f080ba389734f3ea",
+  "parentTree": "ba3c4be277b17dcf2e9abad2345a215ad8931d88",
+  "baseline": "caa9360ad9b575eb2bb5f23245c7a7e39525f13f",
+  "baselineTree": "28507d965aeb7b3ad1e17ef8016d28137f1ae0e0",
+  "sourcePin": {
+    "main": "RancherJie/noname_xingbei",
+    "extension": "RancherJie/noname_xingbei_extension",
+    "mainPin": "f743f46788d01ff45c549f468d28e859316e5725",
+    "extensionPin": "d3e8c4b8bbca6db89d4a8b57c2dfe7e7b20fb7cf"
+  },
+  "priorValidationRun": 51633684062,
+  "changedFiles": [
+    ".github/workflows/v2-174-gameplay-final-review.yml",
+    ".github/workflows/v2-upstream-controlled-auto-sync.yml",
+    "ops/v2-174-gameplay-final-review-20261225.json",
+    "ops/v2-gameplay-sync-policy.json",
+    "tests/v2-174-gameplay-public-text.mjs",
+    "tests/v2-174-gameplay-theme-impact.mjs",
+    "tests/v2-candidate-branch-contract.mjs",
+    "tests/v2-gameplay-sync-policy.mjs",
+    "tools/v2-174-gameplay-final-review.mjs",
+    "tools/v2-gameplay-sync-policy.mjs",
+    "tools/v2-published-release-sync.mjs",
+    "tools/v2-upstream-sync.mjs"
+  ],
+  "priorGameplayScopeBlob": "de0f1d2ab920f02ad135b49d4aad2d3bcd92b626",
+  "priorLedgerBlob": "82307a440eae660e4b667bd6509953d355d01bfe",
+  "nine": [
+    {
+      "path": "theme/simple/card.webp",
+      "priorDecision": "HOLD_NO_EXACT_SOURCE",
+      "category": "COSMETIC_SIMPLE_THEME",
+      "condition": "No baseline or candidate file; pinned original Git absent; original public HEAD 404; actual saved-configuration native initialization/selection/deal/card-interaction test passes. Cosmetic imperfections remain acknowledged, do not overwrite the setting or create substitute assets."
+    },
+    {
+      "path": "theme/simple/grid.webp",
+      "priorDecision": "HOLD_NO_EXACT_SOURCE",
+      "category": "COSMETIC_SIMPLE_THEME",
+      "condition": "No baseline or candidate file; pinned original Git absent; original public HEAD 404; actual saved-configuration native initialization/selection/deal/card-interaction test passes. Cosmetic imperfections remain acknowledged, do not overwrite the setting or create substitute assets."
+    },
+    {
+      "path": "theme/simple/style.css",
+      "priorDecision": "HOLD_NO_EXACT_SOURCE",
+      "category": "COSMETIC_SIMPLE_THEME",
+      "condition": "No baseline or candidate file; pinned original Git absent; original public HEAD 404; actual saved-configuration native initialization/selection/deal/card-interaction test passes. Cosmetic imperfections remain acknowledged, do not overwrite the setting or create substitute assets."
+    },
+    {
+      "path": "theme/simple/unknown.webp",
+      "priorDecision": "HOLD_NO_EXACT_SOURCE",
+      "category": "COSMETIC_SIMPLE_THEME",
+      "condition": "No baseline or candidate file; pinned original Git absent; original public HEAD 404; actual saved-configuration native initialization/selection/deal/card-interaction test passes. Cosmetic imperfections remain acknowledged, do not overwrite the setting or create substitute assets."
+    },
+    {
+      "path": "theme/simple/wood.webp",
+      "priorDecision": "HOLD_NO_EXACT_SOURCE",
+      "category": "COSMETIC_SIMPLE_THEME",
+      "condition": "No baseline or candidate file; pinned original Git absent; original public HEAD 404; actual saved-configuration native initialization/selection/deal/card-interaction test passes. Cosmetic imperfections remain acknowledged, do not overwrite the setting or create substitute assets."
+    },
+    {
+      "path": "theme/simple/wood3.webp",
+      "priorDecision": "HOLD_NO_EXACT_SOURCE",
+      "category": "COSMETIC_SIMPLE_THEME",
+      "condition": "No baseline or candidate file; pinned original Git absent; original public HEAD 404; actual saved-configuration native initialization/selection/deal/card-interaction test passes. Cosmetic imperfections remain acknowledged, do not overwrite the setting or create substitute assets."
+    },
+    {
+      "path": "theme/style/card/new.css",
+      "priorDecision": "HOLD_NO_EXACT_SOURCE",
+      "category": "COSMETIC_LEGACY_CARD_STYLE",
+      "condition": "No baseline or candidate file; pinned original Git absent; original public HEAD 404; actual saved-configuration native initialization/selection/deal/card-interaction test passes. Cosmetic imperfections remain acknowledged, do not overwrite the setting or create substitute assets."
+    },
+    {
+      "path": "theme/style/card/image/new.webp",
+      "priorDecision": "HOLD_NO_EXACT_SOURCE",
+      "category": "COSMETIC_LEGACY_CARD_STYLE",
+      "condition": "No baseline or candidate file; pinned original Git absent; original public HEAD 404; actual saved-configuration native initialization/selection/deal/card-interaction test passes. Cosmetic imperfections remain acknowledged, do not overwrite the setting or create substitute assets."
+    },
+    {
+      "path": "image/character/nong_baoShiShaoNv.jpg.jpg",
+      "category": "HISTORICAL_DUPLICATE_SUFFIX",
+      "canonical": "image/character/nong_baoShiShaoNv.jpg",
+      "canonicalBlob": "90a6fc7c2bb23b6b70c018a12202c27e85e88d63",
+      "condition": "No exact runtime reference outside asset declaration; absent both baseline and candidate and pinned upstream Git, missing public HEAD 404, correct original Git blob and locally decoded canonical image, public canonical HEAD 200 image. Live canonical body equivalence is not claimed; only functional historical missing-alias adjudication, no replacement or rule change."
+    }
+  ],
+  "testPolicy": "A failed or incomplete test keeps candidate HOLD; all media requests blocked, no external media downloaded or served. No release without user's express approval.",
+  "releaseAuthorized": false
+}

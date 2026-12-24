@@ -43,10 +43,11 @@ assert.ok(workflow.includes('test "$(git rev-parse HEAD^)" = "$baseline"'),
   "candidate's sole parent must remain exactly the V2 production HEAD");
 assert.ok(workflow.includes("HEAD^{tree}"),
   "candidate tree must equal V2 production tree");
-assert.ok(workflow.includes("if: env.CHANGED == 'true' && env.RISKY == 'false'"),
-  "high-risk changes must not auto-deploy");
-assert.ok(workflow.includes("if: env.CHANGED == 'true' && env.RISKY == 'true'"),
-  "gameplay/UI changes must enter review hold");
+assert.ok(workflow.includes("contents: read"), "controlled scan must have no repository write token");
+assert.ok(!/\bgit\s+(?:push|fetch|reset)\b/.test(workflow), "no external whole-tree fetch or publication");
+assert.ok(workflow.includes("tools/v2-gameplay-sync-policy.mjs plan"), "metadata-only scope planner required");
+assert.ok(workflow.includes("tests/v2-174-gameplay-public-text.mjs"), "public site review independent of Git changes");
+assert.ok(workflow.includes("releaseAuthorized=false"), "review only, no automatic deployment");
 console.log("V2_CANDIDATE_BRANCH_CONTRACT_PASS", JSON.stringify({
   allowed: allowed.length, denied: denied.length,
   timestamped: stem + "-2026111802",

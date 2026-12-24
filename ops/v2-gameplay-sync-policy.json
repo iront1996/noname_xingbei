@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "upstream": {
+    "main": "RancherJie/noname_xingbei",
+    "extension": "RancherJie/noname_xingbei_extension",
+    "mainPin": "f743f46788d01ff45c549f468d28e859316e5725",
+    "extensionPin": "d3e8c4b8bbca6db89d4a8b57c2dfe7e7b20fb7cf"
+  },
+  "publicOrigin": "https://rancherjie.github.io/noname_xingbei/",
+  "scope": "gameplay logic, essential UI and original necessary images; no new/changed music, voice, sound, other media",
+  "audioRule": "Directories named audio, music, sounds, voices, bgm etc and known audio/video extensions are excluded from synchronization; existing official audio tree entries must remain byte-identical, no upstream media GET, no external repository checkout, no legacy write path.",
+  "operation": "Scheduled candidate branch runs metadata-only Git delta + exact scoped public-site checks and reports review requirements. Audio-only upstream changes are ignored. Any nonaudio source drift is fail-closed for candidate materialization and explicit approval; no automatic production publication until a reviewed, audio-free acquisition path is separately approved. No unsafe legacy full-tree import.",
+  "newScopeReleaseAuthorized": false
+}
