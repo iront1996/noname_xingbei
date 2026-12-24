@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   guard:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -26,13 +26,13 @@ jobs:
           if-no-files-found: error
   exception-batches:
     needs: guard
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     strategy:
       fail-fast: false
       max-parallel: 4
       matrix:
-        batch: [0, 1, 2, 3, 4, 5, 6, 7]
+        batch: [0, 1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,7 +50,7 @@ jobs:
           if-no-files-found: error
   original-history:
     needs: guard
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     strategy:
       fail-fast: false
@@ -74,7 +74,7 @@ jobs:
           if-no-files-found: error
   original-and-rights-metadata:
     needs: guard
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -93,7 +93,7 @@ jobs:
           if-no-files-found: error
   strict-source-and-resource:
     needs: guard
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -125,7 +125,7 @@ jobs:
           if-no-files-found: error
   browser-acceptance:
     needs: guard
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -203,7 +203,7 @@ jobs:
   manual-release-hold:
     needs: [guard, exception-batches, original-history, original-and-rights-metadata, strict-source-and-resource, browser-acceptance]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Explicit no-release gate
         run: |

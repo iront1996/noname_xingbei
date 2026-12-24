@@ -44,7 +44,6 @@
         "image/mode/boss/mark/huo.jpg",
         "image/mode/boss/mark/lei.jpg",
         "image/mode/boss/mark/shui.jpg",
-        "image/character/nong_baoShiShaoNv.jpg.jpg",
         "node_modules/options/.npmignore"
       ],
       [
@@ -81,6 +80,9 @@
       ],
       [
         "node_modules/ws/package.json"
+      ],
+      [
+        "image/character/nong_baoShiShaoNv.jpg.jpg"
       ]
     ],
     "policy": "All 43 remain conditional on fresh individual evidence, no wildcard, desktop-only never applied to web runtime dependencies. A timeout or failed probe remains HOLD."
@@ -1543,5 +1545,18 @@
     ],
     "policy": "Do not alter original declarations or fill with fabricated/silent substitutes; no external audio acquisition or playback. Existing earlier branch/history remains public and is not remediated by a tree deletion. No changes to other refs or repository visibility. User-provided/authorized file source and clip-specific public redistribution evidence required."
   },
-  "releaseAuthorized": false
+  "releaseAuthorized": false,
+  "revision": {
+    "immediateParent": "9e98b76c469bace344c5e3c06be9a98839fb603c",
+    "firstRun": 51620769907,
+    "reason": "Pin all runners to ubuntu-24.04 for existing Playwright 1.56.1. Separate only interrupted historical duplicate-suffix path into own job; no changed game bytes, rights deletions, accepted exceptions or test expectations.",
+    "firstRunObservations": {
+      "completeBatchRows": 37,
+      "additionalVerifiedLogsInInterruptedBatch": 5,
+      "pendingPath": "image/character/nong_baoShiShaoNv.jpg.jpg",
+      "publicMetadataAndHistoryPassed": true,
+      "browserSetupIncompatible": "ubuntu26.04-x64",
+      "strictStillBlocked": true
+    }
+  }
 }

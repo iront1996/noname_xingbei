@@ -21,8 +21,9 @@ const main="RancherJie/noname_xingbei",ext="RancherJie/noname_xingbei_extension"
 async function req(url,method="GET",ms=8000){return fetch(url,{method,redirect:"error",cache:"no-store",signal:AbortSignal.timeout(ms),headers:{"User-Agent":"v2-scope-resource-audit","Accept":url.includes("api.github.com")?"application/vnd.github+json":"*/*"}});}
 async function api(repo,path){const r=await req("https://api.github.com/repos/"+repo+"/"+path);assert.equal(r.status,200,"Original Git metadata unavailable: "+path);return r.json();}
 async function guarded(){
- assert.equal(git("rev-parse","HEAD^"),l.previousCandidate);
- assert.equal(git("rev-parse","HEAD^^{tree}"),l.previousTree);
+ assert.equal(git("rev-parse","HEAD^"),l.revision.immediateParent);
+ assert.equal(git("rev-parse",l.previousCandidate+"^{tree}"),l.previousTree);
+ git("merge-base","--is-ancestor",l.previousCandidate,"HEAD");
  for(const ref of ["refs/remotes/origin/feature/image-preload-cache","refs/remotes/origin/backup/v2-before-update-20261224-caa9360ad9b5"]){assert.equal(git("rev-parse",ref),l.pins.productionAndBackup);assert.equal(git("rev-parse",ref+"^{tree}"),l.pins.productionAndBackupTree);}
  assert.equal(local.get("ops/v2-174-resource-exception-ledger.json"),l.predecessorResourceLedgerBlob);
  assert.equal(local.get("ops/v2-174-audio-rights-ledger.json"),l.predecessorAudioLedgerBlob);
@@ -84,5 +85,5 @@ try{
 }catch(e){report.errors.push({error:String(e).slice(0,500)});}
 mkdirSync("artifacts/v2-closeout",{recursive:true});
 writeFileSync("artifacts/v2-closeout/"+id+".json",JSON.stringify(report,null,2)+"\n");
-console.log("V2_CLOSEOUT_RESULT",JSON.stringify({id,head:report.head,rows:report.rows,errors:report.errors,releaseAuthorized:false}));
+console.log("V2_CLOSEOUT_RESULT",JSON.stringify({id,head:report.head,rows:report.rows,errors:report.errors,rightsNameMetadata:report.rightsNameMetadata,caseCorrectUpstreamGitPng:report.caseCorrectUpstreamGitPng,caseCorrectUpstreamGitWebp:report.caseCorrectUpstreamGitWebp,releaseAuthorized:false}));
 assert.equal(report.errors.length,0,"Incomplete evidence; HOLD");
