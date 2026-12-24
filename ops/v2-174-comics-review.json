@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "upstream": "f743f46788d01ff45c549f468d28e859316e5725",
+  "previousUpstream": "27ad858dbeea5da35fc434cc226b0302792d2ba3",
+  "baseline": "caa9360ad9b575eb2bb5f23245c7a7e39525f13f",
+  "officialWebsite": "https://rancherjie.github.io/noname_xingbei/",
+  "existingGitOverlays": [
+    "game/config.js",
+    "game/package.js",
+    "noname/init/onload/default-splash.js"
+  ],
+  "publishedOnly": [
+    "layout/mode/comics.css",
+    "mode/comics.js"
+  ],
+  "images": [
+    "image/comics/cover.webp",
+    "image/comics/tutorial-1.webp",
+    "image/comics/tutorial-2.webp",
+    "image/comics/tutorial-3.webp",
+    "image/comics/tutorial-4.webp",
+    "image/comics/wind-sword-saint-1.webp",
+    "image/comics/wind-sword-saint-2.webp",
+    "image/comics/wind-sword-saint-3.webp",
+    "image/comics/berserker-1.webp",
+    "image/comics/berserker-2.webp",
+    "image/comics/berserker-3.webp",
+    "image/comics/archer-1.webp",
+    "image/comics/archer-2.webp",
+    "image/comics/archer-3.webp",
+    "image/comics/sealer-1.webp",
+    "image/comics/sealer-2.webp",
+    "image/comics/sealer-3.webp",
+    "image/comics/assassin-1.webp",
+    "image/comics/assassin-2.webp",
+    "image/comics/assassin-3.webp",
+    "image/comics/saint-1.webp",
+    "image/comics/saint-2.webp",
+    "image/comics/saint-3.webp",
+    "image/comics/plague-mage-1.webp",
+    "image/comics/plague-mage-2.webp",
+    "image/comics/plague-mage-3.webp",
+    "image/comics/plague-mage-4.webp",
+    "image/comics/plague-mage-5.webp"
+  ],
+  "migrations": [
+    {
+      "file": "tools/v2-upstream-sync.mjs",
+      "replacements": [
+        [
+          "assert.deepEqual([...publishedOnly].sort(), [\"layout/mode/tutorial.css\", \"mode/tutorial-scene.js\"]);",
+          "assert.deepEqual([...publishedOnly].sort(), [\"layout/mode/comics.css\", \"layout/mode/tutorial.css\", \"mode/comics.js\", \"mode/tutorial-scene.js\"]);\nconst requiredPublishedImages = new Set(publication.requiredPublishedImages ?? []);\nassert.ok(requiredPublishedImages.size > 0, \"missing approved comics images\");"
+        ],
+        [
+          "/^(?:image|theme)\\/.+\\.(?:webp|avif)$/i.test(path);",
+          "/^(?:image|theme)\\/.+\\.(?:webp|avif)$/i.test(path) && (!path.startsWith(\"image/comics/\") || requiredPublishedImages.has(path));"
+        ],
+        [
+          "  const ours = tracked(\"HEAD\");",
+          "  const ours = tracked(\"HEAD\");\n  for (const path of requiredPublishedImages) assert.ok(ours.has(path), \"missing required published image: \" + path);\n  for (const path of ours.keys()) if (path.startsWith(\"image/comics/\")) assert.ok(requiredPublishedImages.has(path), \"unapproved comics asset: \" + path);"
+        ]
+      ]
+    },
+    {
+      "file": "tools/v2-published-release-sync.mjs",
+      "replacements": [
+        [
+          "const tasks = pub.publishedTextOverlays.map(path => ({ path, kind: \"published-source\", required: true }));",
+          "const tasks = pub.publishedTextOverlays.map(path => ({ path, kind: \"published-source\", required: true }));\nfor (const path of pub.requiredPublishedImages ?? []) {\n  assert.match(path, /^image\\/comics\\/[a-z0-9-]+\\.webp$/);\n  tasks.push({ path, kind: \"published-image\", required: true });\n}"
+        ],
+        [
+          "await Promise.all(jobs);",
+          "await Promise.all(jobs);\n// Any changed chapter or unreviewed dependency is a manual-review hold.\nif (pub.requiredPublishedImages?.length) {\n  const expected = [...pub.requiredPublishedImages].sort();\n  const chapters = [...readFileSync(\"mode/comics.js\",\"utf8\").matchAll(/\\bimage\\s*:\\s*[\"']([a-z0-9-]+\\.webp)[\"']/g)].map(x=>\"image/comics/\"+x[1]);\n  assert.deepEqual([...chapters,\"image/comics/cover.webp\"].sort(),expected,\"New comics chapter requires source review\");\n  const listed = [...readFileSync(\"game/asset.js\",\"utf8\").matchAll(/[\"'](image\\/comics\\/[^\"']+)[\"']/g)].map(x=>x[1]).sort();\n  assert.deepEqual(listed,expected,\"New comics asset inventory requires source review\");\n  for (const path of [\"mode/comics.js\",\"layout/mode/comics.css\"]) assert.ok(readFileSync(\"game/source.js\",\"utf8\").includes(path),\"Required official source missing \"+path);\n}"
+        ]
+      ]
+    }
+  ]
+}

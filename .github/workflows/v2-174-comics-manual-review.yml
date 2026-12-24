@@ -1,0 +1,199 @@
+name: V2 1.7.4 comics inheritance and high-risk review (no production release)
+on:
+  push:
+    branches:
+      - integration/v2-174-comics-review-20261224
+permissions:
+  contents: read
+concurrency:
+  group: v2-174-comics-review-20261224
+  cancel-in-progress: false
+jobs:
+  build-and-review:
+    if: github.repository == 'iront1996/noname_xingbei'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      BASE: caa9360ad9b575eb2bb5f23245c7a7e39525f13f
+      BASE_TREE: 28507d965aeb7b3ad1e17ef8016d28137f1ae0e0
+      OLD: 27ad858dbeea5da35fc434cc226b0302792d2ba3
+      UP: f743f46788d01ff45c549f468d28e859316e5725
+      REVIEW: integration/v2-174-comics-review-20261224
+      BACKUP: backup/v2-before-update-20261224-caa9360ad9b5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify immutable baseline, review branch and pinned original
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = "$REVIEW"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "$BASE"
+          test "$(git rev-parse "$BASE^{tree}")" = "$BASE_TREE"
+          test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = "$BASE"
+          test "$(git ls-remote origin "refs/heads/$BACKUP" | cut -f1)" = "$BASE"
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei.git refs/heads/master | cut -f1)" = "$UP"
+          git fetch --no-tags https://github.com/RancherJie/noname_xingbei.git "$OLD" "$UP"
+          git merge-base --is-ancestor "$OLD" "$UP"
+          git config user.name 'V2 isolated review CI'
+          git config user.email 'v2-review@users.noreply.github.com'
+          git switch -c "v2-sync-candidate-f743f46788d0-2026122407"
+          mkdir -p /tmp/v2-174-review
+          git diff --name-status "$OLD" "$UP" > /tmp/v2-174-review/original-git-changes.txt
+          git diff --no-ext-diff --no-textconv "$OLD" "$UP" -- '*.js' '*.mjs' '*.css' '*.json' > /tmp/v2-174-review/original-git-text.diff
+      - name: Run unchanged existing V2 inheritance in disposable local branch
+        env:
+          V2_SYNC_DISPOSABLE: '1'
+        run: |
+          set -euo pipefail
+          node tools/v2-upstream-sync.mjs --prepare "$UP"
+          cp /tmp/v2-auto-sync/prepare-publication.json /tmp/v2-174-review/original-prepare-publication.json
+      - name: Inherit exact official comics bytes and extend explicit mandatory inventory
+        env:
+          V2_SYNC_DISPOSABLE: '1'
+        run: |
+          set -euo pipefail
+          node tools/v2-174-comics-reconcile.mjs
+          git add -- ops/v2-official-publication.json ops/v2-safe-auto-sync.md tools/v2-upstream-sync.mjs tools/v2-published-release-sync.mjs game/config.js game/package.js noname/init/onload/default-splash.js mode/comics.js layout/mode/comics.css image/comics/
+          git commit -m 'sync(v2): inherit reviewed official public comics source and 28 required images'
+          node tools/sync-image-manifest.mjs --write
+          git add -- game/preload-manifest.json
+          git commit -m 'build(v2): include verified comics images in preload manifest'
+          git diff --name-status "$BASE" HEAD > /tmp/v2-174-review/candidate-changes.txt
+          git diff --stat "$BASE" HEAD > /tmp/v2-174-review/candidate-stat.txt
+          git diff --no-ext-diff --no-textconv "$BASE" HEAD -- '*.js' '*.mjs' '*.ts' '*.css' '*.html' '*.json' '*.vue' > /tmp/v2-174-review/candidate-text.diff
+          git rev-parse HEAD > /tmp/v2-174-review/candidate-sha.txt
+      - name: Verify inheritance, protected V2 features, all changed JS and complete image inventory
+        run: |
+          set -euo pipefail
+          for p in game/preload-images.mjs game/v2-preload-gate.mjs xingbei-image-sw.js tools/v2-connect-overlay.patch tools/sync-image-manifest.mjs .github/workflows/v2-upstream-controlled-auto-sync.yml; do
+            test "$(git rev-parse "HEAD:$p")" = "$(git rev-parse "$BASE:$p")"
+          done
+          test "$(git rev-parse HEAD:game/update.js)" = "$(git rev-parse "$UP:game/update.js")"
+          node tools/v2-upstream-sync.mjs --verify "$UP"
+          node tools/sync-image-manifest.mjs --check
+          while IFS= read -r -d '' p; do case "$p" in *.js|*.mjs) node --check "$p";; esac; done < <(git diff --name-only -z --diff-filter=ACM "$BASE" HEAD -- '*.js' '*.mjs')
+          node tests/v2-candidate-branch-contract.mjs
+          node tests/v2-published-unavailable-contract.mjs
+          test -z "$(git status --porcelain)"
+      - name: Recheck exact published bytes including all required comics and risk evidence
+        run: |
+          set -euo pipefail
+          node tools/v2-published-release-sync.mjs --check "$OLD" "$UP"
+          cp /tmp/v2-auto-sync/publication.json /tmp/v2-174-review/final-publication.json
+          node tests/v2-official-published-source-drift.mjs
+          cp /tmp/v2-release-audit/full-drift.json /tmp/v2-174-review/full-drift.json
+          node -e 'const a=require("node:assert/strict"), r=require("/tmp/v2-174-review/final-publication.json"), d=require("/tmp/v2-174-review/full-drift.json"); a.equal(r.changed.length,0); a.equal(r.unverifiedOptional.length,0); a.deepEqual(r.risky,[]); a.deepEqual(d.changed,[]); a.deepEqual(d.unavailable,[]); console.log("V2_174_ALL_INVENTORIED_PUBLIC_BYTES_PASS",r.verified)'
+      - name: Materialize pinned original Git for existing public source audit
+        run: |
+          set -euo pipefail
+          git init --quiet /tmp/v2-original-source
+          git -C /tmp/v2-original-source fetch --depth 1 https://github.com/RancherJie/noname_xingbei.git "$UP"
+          git -C /tmp/v2-original-source checkout --quiet --detach FETCH_HEAD
+          test "$(git -C /tmp/v2-original-source rev-parse HEAD)" = "$UP"
+      - name: Install disposable Chromium
+        run: |
+          mkdir -p /tmp/v2-playwright
+          npm install --prefix /tmp/v2-playwright --no-save --no-package-lock playwright@1.56.1
+          node /tmp/v2-playwright/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Start isolated candidate loopback server
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/v2-174-review/http.log 2>&1 &
+          echo $! > /tmp/v2-174-review/http.pid
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/game/update.js >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Existing original public source parity gate
+        env:
+          V2_AUDIT_BASE_URL: http://127.0.0.1:8765/
+        run: node tests/v2-public-site-audit.mjs
+      - name: Existing native UI Hall image cache and audio regression
+        run: node tests/v2-original-ui-chromium.mjs
+      - name: Existing eleven-extension official UI regression
+        run: node tests/v2-live-original-ui-regression.mjs
+      - name: Native desktop and mobile comics directory reader zoom navigation and return
+        run: node tests/v2-174-comics-chromium.mjs
+      - name: Seal tested candidate for isolated review only
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = "$BASE"
+          test "$(git ls-remote origin "refs/heads/$BACKUP" | cut -f1)" = "$BASE"
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei.git refs/heads/master | cut -f1)" = "$UP"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          mkdir -p /tmp/v2-174-sealed
+          git bundle create /tmp/v2-174-sealed/candidate.bundle "$GITHUB_SHA..HEAD"
+          git rev-parse HEAD > /tmp/v2-174-sealed/candidate-sha.txt
+          echo 'V2_174_FULL_NONHUMAN_REVIEW_PASS_MANUAL_RELEASE_REQUIRED'
+      - name: Stop loopback server
+        if: always()
+        run: test ! -f /tmp/v2-174-review/http.pid || kill "$(cat /tmp/v2-174-review/http.pid)" || true
+      - name: Upload review evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-174-high-risk-review-evidence
+          path: |
+            /tmp/v2-174-review/
+            artifacts/v2-runtime-parity/
+            artifacts/v2-live-ui/
+            artifacts/v2-comics/
+          if-no-files-found: warn
+      - name: Upload verified candidate bundle
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-174-tested-candidate
+          path: /tmp/v2-174-sealed/
+          if-no-files-found: error
+  publish-review-candidate:
+    needs: build-and-review
+    if: github.repository == 'iront1996/noname_xingbei' && needs.build-and-review.result == 'success'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-174-tested-candidate
+          path: /tmp/v2-174-sealed
+      - name: Publish only the reviewed integration ref; do not execute candidate code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          review=integration/v2-174-comics-review-20261224
+          base=caa9360ad9b575eb2bb5f23245c7a7e39525f13f
+          backup=backup/v2-before-update-20261224-caa9360ad9b5
+          test "$GITHUB_REF_NAME" = "$review"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin "refs/heads/$review" | cut -f1)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = "$base"
+          test "$(git ls-remote origin "refs/heads/$backup" | cut -f1)" = "$base"
+          candidate="$(cat /tmp/v2-174-sealed/candidate-sha.txt)"
+          [[ "$candidate" =~ ^[0-9a-f]{40}$ ]]
+          git bundle verify /tmp/v2-174-sealed/candidate.bundle
+          git fetch --no-tags /tmp/v2-174-sealed/candidate.bundle HEAD
+          test "$(git rev-parse FETCH_HEAD)" = "$candidate"
+          git merge-base --is-ancestor "$GITHUB_SHA" "$candidate"
+          test -z "$(git diff --name-only "$GITHUB_SHA" "$candidate" -- .github/workflows/)"
+          for p in game/preload-images.mjs game/v2-preload-gate.mjs xingbei-image-sw.js tools/v2-connect-overlay.patch tools/sync-image-manifest.mjs; do
+            test "$(git rev-parse "$candidate:$p")" = "$(git rev-parse "$base:$p")"
+          done
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push origin "$candidate:refs/heads/$review"
+          echo 'V2_174_REVIEW_CANDIDATE_ONLY_PUBLISHED_MANUAL_PRODUCTION_APPROVAL_REQUIRED'
