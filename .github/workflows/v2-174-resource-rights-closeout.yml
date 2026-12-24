@@ -1,0 +1,211 @@
+name: V2 174 resource and audio rights closeout (read-only)
+on:
+  push:
+    branches:
+      - 'integration/v2-174-resource-rights-closeout-20261224'
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/v2-174-closeout-audit.mjs guard
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: closeout-guard
+          path: artifacts/v2-closeout/guard.json
+          if-no-files-found: error
+  exception-batches:
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        batch: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/v2-174-closeout-audit.mjs batch ${{ matrix.batch }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: closeout-exceptions-${{ matrix.batch }}
+          path: artifacts/v2-closeout/batch-${{ matrix.batch }}.json
+          if-no-files-found: error
+  original-history:
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        batch: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/v2-174-closeout-audit.mjs history ${{ matrix.batch }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: closeout-history-${{ matrix.batch }}
+          path: artifacts/v2-closeout/history-${{ matrix.batch }}.json
+          if-no-files-found: error
+  original-and-rights-metadata:
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/v2-174-closeout-audit.mjs source
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: closeout-source-rights
+          path: artifacts/v2-closeout/source.json
+          if-no-files-found: error
+  strict-source-and-resource:
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unchanged strict inventory (rights omissions are not waived)
+        run: node tools/v2-174-release-inventory.mjs
+      - name: Recheck exact repaired images and nightmare package
+        if: always()
+        run: node tools/v2-174-resource-repair-verify.mjs
+      - name: Original text and approved V2 overlays
+        if: always()
+        run: node tests/v2-final-public-text-review.mjs
+      - name: Source safety and cache contracts
+        if: always()
+        run: |
+          node tests/v2-candidate-branch-contract.mjs
+          node tests/v2-published-unavailable-contract.mjs
+          node tools/sync-image-manifest.mjs --check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: closeout-strict
+          path: artifacts/
+          if-no-files-found: error
+  browser-acceptance:
+    needs: guard
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        group: [startup-comics, settlement, interaction, full-match]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated Chromium
+        run: |
+          mkdir -p /tmp/v2-playwright
+          npm install --prefix /tmp/v2-playwright --no-save --no-package-lock playwright@1.56.1
+          node /tmp/v2-playwright/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Serve exact candidate on loopback (no audio or video bytes served)
+        run: |
+          cat >/tmp/v2-closeout-server.py <<'PY'
+          import http.server, urllib.parse, re
+          class Handler(http.server.SimpleHTTPRequestHandler):
+              def send_head(self):
+                  path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+                  if re.search(r'\.(mp3|ogg|oga|wav|m4a|aac|flac|opus|mp4|webm|m3u8|mid|midi)(?:$)', path, flags=re.I):
+                      self.send_error(403, "Media blocked during acceptance")
+                      return None
+                  return super().send_head()
+          http.server.ThreadingHTTPServer(("127.0.0.1", 8765), Handler).serve_forever()
+          PY
+          python3 /tmp/v2-closeout-server.py >/tmp/v2-closeout-http.log 2>&1 &
+          echo $! >/tmp/v2-closeout-http.pid
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/game/update.js >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Desktop/mobile startup, images and comics
+        if: matrix.group == 'startup-comics'
+        run: |
+          node tests/v2-174-repaired-images.mjs
+          node tests/v2-approved-lifecycle.mjs
+          node tests/v2-approved-comics.mjs
+      - name: Native skill, soul link and enabled extension behavior
+        if: matrix.group == 'settlement'
+        run: |
+          node tests/v2-native-settlement-review.mjs
+          V2_FIFTH_PROFILE=soul node tests/v2-fifth-native-review.mjs
+          V2_FIFTH_PROFILE=extension node tests/v2-fifth-native-review.mjs
+      - name: Native Gospel and Bard payment and decline
+        if: matrix.group == 'interaction'
+        run: |
+          V2_SIXTH_PROFILE=gospel node tests/v2-sixth-interaction-review.mjs
+          V2_SIXTH_PROFILE=bard-pay node tests/v2-sixth-interaction-review.mjs
+          V2_SIXTH_PROFILE=bard-decline node tests/v2-sixth-interaction-review.mjs
+      - name: Complete native 2v2 and 3v3 matches
+        if: matrix.group == 'full-match'
+        run: node tests/v2-sixth-full-match.mjs
+      - name: Verify exact committed tree and no tracked changes
+        if: always()
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Close loopback server
+        if: always()
+        run: test ! -f /tmp/v2-closeout-http.pid || kill "$(cat /tmp/v2-closeout-http.pid)" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: closeout-browser-${{ matrix.group }}
+          path: artifacts/
+          if-no-files-found: error
+  manual-release-hold:
+    needs: [guard, exception-batches, original-history, original-and-rights-metadata, strict-source-and-resource, browser-acceptance]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explicit no-release gate
+        run: |
+          echo "BLOCKED: rights unresolved, original nine paths unresolved, no publication authority."
+          exit 1
