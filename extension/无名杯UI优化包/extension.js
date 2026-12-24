@@ -297,7 +297,7 @@ game.import("extension", function (lib, game, ui, get, ai, _status) {
         var limit = player.getZhiLiaoLimit();
         var amount = Math.max(0, Math.floor(Number(player.zhiLiao) || 0));
         if (!isFinite(limit) || limit < 0) limit = amount;
-        var slots = Math.max(1, Math.min(12, Math.ceil(limit)));
+        var slots = Math.min(12, Math.ceil(limit));
         var filled = Math.min(slots, amount);
         var overflow = Math.max(0, amount - slots);
         var fragment = document.createDocumentFragment();
@@ -761,22 +761,17 @@ game.import("extension", function (lib, game, ui, get, ai, _status) {
                 lib.skill._tiLian.subSkill[name].markimage = image;
             }
         });
-        Object.keys(lib.skill).forEach(function (name) {
-            var skill = lib.skill[name];
-            if (!skill || !lightMarkArtMap[skill.markimage]) return;
-            skill.markimage = "extension/" + extensionName + "/image/" + lightMarkArtMap[skill.markimage];
-        });
     }
 
     function decorateLightMarks() {
-        if (!isXianJianTheme()) return;
+        if (!isXianJianTheme() || !configValue("cardArt", true)) return;
+        // 本体按 markimage 原路径识别红蓝指示物，只替换界面节点的背景。
         document.querySelectorAll(".player .card.mark").forEach(function (mark) {
             var skill = mark.name && lib.skill[mark.name];
-            if (!skill || typeof skill.markimage != "string" ||
-                skill.markimage.indexOf("extension/" + extensionName + "/image/") !== 0) return;
-            if (skill.markimage.indexOf("huangDeng_xianxia.webp") === -1 &&
-                skill.markimage.indexOf("lanDeng_xianxia.webp") === -1) return;
-            if (mark.setBackgroundImage) mark.setBackgroundImage(skill.markimage);
+            var image = skill && lightMarkArtMap[skill.markimage];
+            if (image && mark.setBackgroundImage) {
+                mark.setBackgroundImage("extension/" + extensionName + "/image/" + image);
+            }
         });
     }
 
@@ -1315,7 +1310,7 @@ game.import("extension", function (lib, game, ui, get, ai, _status) {
         if (document.querySelector('link[data-wmb-ui-style="base"]')) return;
         var styleRoot = lib.assetURL + "extension/" + extensionName + "/";
         var styles = [["extension.css?rev=2.24", "base"]];
-        if (currentTheme() === "starry") styles.push(["starry.css?rev=2.62", "theme"]);
+        if (currentTheme() === "starry") styles.push(["starry.css?rev=2.63", "theme"]);
         styles.forEach(function (item) {
             var style = document.createElement("link");
             style.rel = "stylesheet";

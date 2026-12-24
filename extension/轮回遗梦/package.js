@@ -1,8 +1,7 @@
 extension['轮回遗梦']={
     intro:'仙剑奇侠传三主题角色包：景天、雪见、龙葵、邪剑仙。',
-    author:'蒙牛',version:'1.3',netdisk:'',forum:'',
+    author:'蒙牛',version:'1.4',netdisk:'',forum:'',
     files:[
-        'audio/台词映射.json','audio/替换说明.md',
         'audio/skill/jingTian/choose_magic.mp3',
         'audio/skill/jingTian/choose_sword.mp3',
         'audio/skill/jingTian/yongAn.mp3',
