@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Controlled native settlement probes. The disposable browser response alone
-// queues a fixture between native initial deal and native phaseLoop. All skills,
+// queues a fixture after native initial deal; Gospel waits for native phaseLoop initialization. All skills,
 // hooks, mark changes and damage are executed by the unmodified game engine.
 // No production file, network service or persisted game state is modified.
 import assert from "node:assert/strict";
@@ -44,11 +44,17 @@ const fixture=async function(event){
     check(actor.zhiLiao===1&&actor.storage.daZuiLuBiaoTarget===recipient,"Gospel precondition");
     actor.storage.fuYinCard=recipient.getCards("h")[0]||null; // stale previous record must be replaced by native content
     globalThis.__v2OverflowCard=overflow?drawn:null;
+    check(!!ui.shiQiInfo&&game.hongShiQi>0&&game.lanShiQi>0,"Native phaseLoop scoreboard must exist before this fixture");
     const start=game.getGlobalHistory("everything").length;
+    const beforeGains=new Map(game.players.map(p=>[p,p.getAllHistory("gain").length]));
+    const beforeMorale={red:game.hongShiQi,blue:game.lanShiQi};
+    globalThis.__v2OverflowSelection=null;
     await hook("faShu","faShuEnd",actor,{yingZhan:false});
     const history=game.getGlobalHistory("everything").slice(start);
-    const movements=history.filter(e=>["discard","gain"].includes(e.name)&&Array.isArray(e.cards)&&e.cards.includes(drawn)).map(e=>({name:e.name,player:e.player?.name,recipient:e.player===recipient,actor:e.player===actor,fromMate:e.player===mate,overflow:e.baoPai===true}));
-    const result={overflow,card:drawn.cardid,position:get.position(drawn,true),recorded:actor.storage.fuYinCard===drawn,recipientHas:recipient.getCards("h").includes(drawn),actorHas:actor.getCards("h").includes(drawn),piety:actor.countZhiShiWu("daZuiQianCheng"),actorHealing:actor.zhiLiao,movements,overflowChoice:globalThis.__v2OverflowSelection||null,relatedMoraleEvents:history.filter(e=>e.name==="changeShiQi"&&e.num<0).length};
+    // Native gain records live in each player's gain history, not in the global everything list.
+    const nativeGains=game.players.flatMap(p=>p.getAllHistory("gain").slice(beforeGains.get(p)));
+    const movements=[...history.filter(e=>e.name==="discard"),...nativeGains].filter(e=>Array.isArray(e.cards)&&e.cards.includes(drawn)).map(e=>({name:e.name,player:e.player?.name,recipient:e.player===recipient,actor:e.player===actor,fromMate:e.player===mate,overflow:e.baoPai===true}));
+    const result={overflow,card:drawn.cardid,position:get.position(drawn,true),recorded:actor.storage.fuYinCard===drawn,recipientHas:recipient.getCards("h").includes(drawn),actorHas:actor.getCards("h").includes(drawn),piety:actor.countZhiShiWu("daZuiQianCheng"),actorHealing:actor.zhiLiao,movements,overflowChoice:globalThis.__v2OverflowSelection||null,relatedMoraleEvents:history.filter(e=>e.name==="changeShiQi"&&e.num<0).length,beforeMorale,afterMorale:{red:game.hongShiQi,blue:game.lanShiQi}};
     globalThis.__v2OverflowCard=null;
     check(result.recorded&&result.piety===1&&result.actorHealing===0&&!result.actorHas,"Native Gospel/absolution settlement mismatch "+JSON.stringify(result));
     check(movements.filter(e=>e.name==="gain"&&e.recipient).length===1&&movements.some(e=>e.name==="discard"&&e.fromMate)&&!movements.some(e=>e.name==="gain"&&e.actor),"Card conservation violation "+JSON.stringify(result));
@@ -94,9 +100,11 @@ const fixture=async function(event){
  finally{_status.currentPhase=beforePhase;report.finished=true;}
 };
 // The original startup source is served unchanged except for queueing one
-// test-only native event. Its response is never persisted or released.
-const injected=runtime.replace(anchor,"game.gameDraw(firstChoose);\n            game.createEvent('v2NativeSettlementFixture',false).setContent("+fixture.toString()+");\n            game.phaseLoop(firstChoose);");
+// test-only native event. Gospel needs the original phaseLoop step 0 scoreboard
+// and morale initialization: use the existing native lib.onphase callback.
+// Its response is never persisted or released.
 const profile=process.env.V2_SIXTH_PROFILE;
+const injected=runtime.replace(anchor,profile==="gospel"?"game.gameDraw(firstChoose);\n            lib.onphase.push(function v2GospelReview(){lib.onphase.remove(v2GospelReview);game.createEvent('v2NativeSettlementFixture',false).setContent("+fixture.toString()+");});\n            game.phaseLoop(firstChoose);":"game.gameDraw(firstChoose);\n            game.createEvent('v2NativeSettlementFixture',false).setContent("+fixture.toString()+");\n            game.phaseLoop(firstChoose);");
 assert.ok(["gospel","bard"].includes(profile));
 const dir="artifacts/v2-sixth-"+profile;
 mkdirSync(dir,{recursive:true});
