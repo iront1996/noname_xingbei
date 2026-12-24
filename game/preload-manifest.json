@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": "59710afa65cfc6caee65a7ffe0f8481479e3732f-4764dfc8cc3574bce81e24bf2287d5027f6e7536",
-  "count": 875,
-  "totalBytes": 82719223,
+  "version": "a905d8bbf01491b899039ec34c8b38f8b049ee36-4764dfc8cc3574bce81e24bf2287d5027f6e7536",
+  "count": 903,
+  "totalBytes": 94789233,
   "assets": [
     {
       "path": "image/background/noname_bg.jpg",
@@ -988,6 +988,146 @@
       "path": "image/character/zhuLvZhe.jpg",
       "bytes": 120253,
       "gitBlobSha": "514b47ac76bef0e2b74ac55818853b743115ee14"
+    },
+    {
+      "path": "image/comics/archer-1.webp",
+      "bytes": 464800,
+      "gitBlobSha": "674a5405a643de27b29ece81b3e0cddd7d7cfcb7"
+    },
+    {
+      "path": "image/comics/archer-2.webp",
+      "bytes": 482286,
+      "gitBlobSha": "d09456fee2132e5212dee94784f68b0743a8f480"
+    },
+    {
+      "path": "image/comics/archer-3.webp",
+      "bytes": 492162,
+      "gitBlobSha": "9941cc7fa2c448138fbfbdcc23ca654e261e0467"
+    },
+    {
+      "path": "image/comics/assassin-1.webp",
+      "bytes": 427856,
+      "gitBlobSha": "771907913a44196d929f51c19a279c9c762165f7"
+    },
+    {
+      "path": "image/comics/assassin-2.webp",
+      "bytes": 454576,
+      "gitBlobSha": "aa65f812057c537b39ed5f51cbc6776ff373f9ef"
+    },
+    {
+      "path": "image/comics/assassin-3.webp",
+      "bytes": 467934,
+      "gitBlobSha": "caabcd32e095064c617123c171a49ea63f03a8c6"
+    },
+    {
+      "path": "image/comics/berserker-1.webp",
+      "bytes": 448400,
+      "gitBlobSha": "cd5988084a58b9b370bd1dfd6dcf9f22db08ed81"
+    },
+    {
+      "path": "image/comics/berserker-2.webp",
+      "bytes": 478148,
+      "gitBlobSha": "39e9ff00b356681490cc83c9031d0456f92665ea"
+    },
+    {
+      "path": "image/comics/berserker-3.webp",
+      "bytes": 467674,
+      "gitBlobSha": "7f6f0ee29fa5304b9629feb11ced4b4ec053e387"
+    },
+    {
+      "path": "image/comics/cover.webp",
+      "bytes": 44246,
+      "gitBlobSha": "02d4b3c1c4b612c0731dce4a59ebbf6e721bb97c"
+    },
+    {
+      "path": "image/comics/plague-mage-1.webp",
+      "bytes": 326496,
+      "gitBlobSha": "577871fa38bb720a35d64bfeace158f346e00622"
+    },
+    {
+      "path": "image/comics/plague-mage-2.webp",
+      "bytes": 379750,
+      "gitBlobSha": "80fb123fb02509bb6c3990384e49f187eb6161e4"
+    },
+    {
+      "path": "image/comics/plague-mage-3.webp",
+      "bytes": 345258,
+      "gitBlobSha": "17560281e2cb5f2a0b7ed28eaa4a38c5af8a9605"
+    },
+    {
+      "path": "image/comics/plague-mage-4.webp",
+      "bytes": 399118,
+      "gitBlobSha": "2a56c76a5ac06e8f0ee82c1acf8a6f66f163810c"
+    },
+    {
+      "path": "image/comics/plague-mage-5.webp",
+      "bytes": 411446,
+      "gitBlobSha": "bafced094517942c72ad2419f995e0e5b3d44945"
+    },
+    {
+      "path": "image/comics/saint-1.webp",
+      "bytes": 452308,
+      "gitBlobSha": "e28f41a737a82647dbe3a5169eff0b44f9d80755"
+    },
+    {
+      "path": "image/comics/saint-2.webp",
+      "bytes": 452698,
+      "gitBlobSha": "0467abed229a474ffb09ba9e2f12572af6261deb"
+    },
+    {
+      "path": "image/comics/saint-3.webp",
+      "bytes": 456108,
+      "gitBlobSha": "de94bcdfea6a19792f431deedfc72a9445eb7e30"
+    },
+    {
+      "path": "image/comics/sealer-1.webp",
+      "bytes": 447896,
+      "gitBlobSha": "0d163160149dbddd0383160732e8da830aaa95a8"
+    },
+    {
+      "path": "image/comics/sealer-2.webp",
+      "bytes": 469366,
+      "gitBlobSha": "7d4d2a723ad65495834247ff8880685141f3f64a"
+    },
+    {
+      "path": "image/comics/sealer-3.webp",
+      "bytes": 447694,
+      "gitBlobSha": "da06c452e6f0edab19c22f774d5c7540c350c3bd"
+    },
+    {
+      "path": "image/comics/tutorial-1.webp",
+      "bytes": 450072,
+      "gitBlobSha": "299f5b0476854157be0bbc514aa74bf613890258"
+    },
+    {
+      "path": "image/comics/tutorial-2.webp",
+      "bytes": 471752,
+      "gitBlobSha": "fe006f1b2493bce2a0c73e8c54bf6f93fd954131"
+    },
+    {
+      "path": "image/comics/tutorial-3.webp",
+      "bytes": 461846,
+      "gitBlobSha": "e4a3342b6b03da89fe9151c9f853982a426c5e88"
+    },
+    {
+      "path": "image/comics/tutorial-4.webp",
+      "bytes": 453960,
+      "gitBlobSha": "28d527fe7312b67c8935c3f5730715573b573e75"
+    },
+    {
+      "path": "image/comics/wind-sword-saint-1.webp",
+      "bytes": 448542,
+      "gitBlobSha": "5aa60afece1e8f1e62735c8f7f23755565371187"
+    },
+    {
+      "path": "image/comics/wind-sword-saint-2.webp",
+      "bytes": 492638,
+      "gitBlobSha": "b3ff548315e6ff09feab239190d7bccd4645719c"
+    },
+    {
+      "path": "image/comics/wind-sword-saint-3.webp",
+      "bytes": 474980,
+      "gitBlobSha": "0d71e8c33b8103da37c9286b84f4405daf719483"
     },
     {
       "path": "image/emotion/biexiao_emotion/1.gif",
