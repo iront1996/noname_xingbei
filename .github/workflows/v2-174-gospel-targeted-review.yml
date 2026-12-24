@@ -1,0 +1,98 @@
+name: V2 Gospel deterministic targeted diagnosis (NO RELEASE)
+on:
+  push:
+    branches:
+      - 'integration/v2-174-gospel-final-targeted-20261225'
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact parent, approved V2 backup, and test-only delta
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/integration/v2-174-gospel-final-targeted-20261225"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = "63dc317091cedc121a792329726093a4ef9e9a53"
+          test "$(git rev-parse refs/remotes/origin/feature/image-preload-cache)" = "caa9360ad9b575eb2bb5f23245c7a7e39525f13f"
+          test "$(git rev-parse refs/remotes/origin/backup/v2-before-update-20261224-caa9360ad9b5)" = "caa9360ad9b575eb2bb5f23245c7a7e39525f13f"
+          printf '%s\n' '.github/workflows/v2-174-gospel-targeted-review.yml' 'tests/v2-174-gospel-targeted-review.mjs' > /tmp/v2-expected-delta
+          git diff --name-only HEAD^ HEAD > /tmp/v2-actual-delta
+          diff -u /tmp/v2-expected-delta /tmp/v2-actual-delta
+          test "$(git diff --diff-filter=A --name-only HEAD^ HEAD | wc -l)" -eq 2
+          echo "EXACT_PARENT_TEST_ONLY_DELTA_OK"
+  targeted:
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        roster: [native-failure-pair, native-pass-pair, legacy-pass-control, legacy-plague, legacy-dragon]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install unchanged isolated Chromium
+        run: |
+          mkdir -p /tmp/v2-playwright
+          npm install --prefix /tmp/v2-playwright --no-save --no-package-lock playwright@1.56.1
+          node /tmp/v2-playwright/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Serve candidate on loopback (no audio or video served)
+        run: |
+          cat >/tmp/v2-compat-server.py <<'PY'
+          import http.server, urllib.parse, re
+          class Handler(http.server.SimpleHTTPRequestHandler):
+              def send_head(self):
+                  path = urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
+                  if re.search(r'\.(mp3|ogg|oga|wav|m4a|aac|flac|opus|mp4|webm|m3u8|mid|midi)(?:$)', path, flags=re.I):
+                      self.send_error(403, "Media blocked during acceptance")
+                      return None
+                  return super().send_head()
+          http.server.ThreadingHTTPServer(("127.0.0.1",8765), Handler).serve_forever()
+          PY
+          python3 /tmp/v2-compat-server.py >/tmp/v2-compat-http.log 2>&1 &
+          echo $! >/tmp/v2-compat-http.pid
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/game/update.js >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Native deterministic Gospel attribution
+        env:
+          V2_GOSPEL_ROSTER: ${{ matrix.roster }}
+        run: node tests/v2-174-gospel-targeted-review.mjs
+      - name: Verify exact committed checkout
+        if: always()
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain --untracked-files=no)"
+      - name: Close isolated server
+        if: always()
+        run: test ! -f /tmp/v2-compat-http.pid || kill "$(cat /tmp/v2-compat-http.pid)" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gospel-targeted-${{ matrix.roster }}
+          path: artifacts/v2-gospel-targeted/
+          if-no-files-found: error
+  release-hold:
+    needs: [guard, targeted]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "Guard: ${{ needs.guard.result }}; targeted native cases: ${{ needs.targeted.result }}"
+          echo "INTENTIONAL HOLD: no release or write permissions. User approval required."
+          exit 1
