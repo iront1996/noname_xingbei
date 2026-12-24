@@ -1,0 +1,71 @@
+name: V2 approved publication - read-only deployed health evidence
+on:
+  push:
+    branches:
+      - 'integration/v2-174-published-health-20261225'
+permissions:
+  contents: read
+jobs:
+  exact-publication-health:
+    if: github.repository == 'iront1996/noname_xingbei'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Verify exact production and permanent backup refs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'iront1996/noname_xingbei'
+          test "$GITHUB_REF_NAME" = 'integration/v2-174-published-health-20261225'
+          test "$(gh api repos/iront1996/noname_xingbei/git/ref/heads/feature/image-preload-cache --jq '.object.sha')" = '63dc317091cedc121a792329726093a4ef9e9a53'
+          test "$(gh api repos/iront1996/noname_xingbei/git/ref/heads/backup/v2-before-update-20261224-caa9360ad9b5 --jq '.object.sha')" = 'caa9360ad9b575eb2bb5f23245c7a7e39525f13f'
+          test "$(gh api repos/iront1996/noname_xingbei/git/commits/63dc317091cedc121a792329726093a4ef9e9a53 --jq '.tree.sha')" = 'c25034543751aa3656304dae26a701dc91ffc732'
+          echo 'EXACT_RELEASE_AND_PERMANENT_BACKUP_CONFIRMED'
+      - name: Check six public non-audio text files against exact accepted Git blobs
+        shell: bash
+        run: |
+          set -euo pipefail
+          origin='https://feature-image-preload-cache.xingbei-play.pages.dev'
+          mkdir -p /tmp/v2-published-health
+          cat >/tmp/v2-published-health/expected.txt <<'EOF'
+          a65f877906c7b1d52f5cd156a4ae2af435920848 game/update.js
+          82638d65c891c5490c7b8ad6b23a19f720c60bf7 game/preload-manifest.json
+          28b49269baacd68897bbb0ad4a0f903ef72a8c6b noname/init/index.js
+          b71f8d856205df2a1befe12fd8ef508c5c395220 mode/comics.js
+          360d62d2875eb652588ff07b3fae3db18ac57dca character/teDian.js
+          c427e6dc58297636e6b77d6587c54f7a6b790f1d game/v2-preload-gate.mjs
+          EOF
+          for attempt in $(seq 1 24); do
+            good=0
+            while read -r expected path; do
+              if status=$(curl --proto '=https' --fail --silent --show-error --connect-timeout 8 --max-time 15 --max-filesize 30000000 -H 'Cache-Control: no-cache' -H 'Accept: application/javascript, application/json, text/plain' -o /tmp/v2-published-health/body -w '%{http_code}' "$origin/$path?release=63dc317091cedc121a792329726093a4ef9e9a53&health_attempt=$attempt") && test "$status" = 200; then
+                actual=$(git hash-object /tmp/v2-published-health/body)
+                if test "$actual" = "$expected"; then
+                  good=$((good+1))
+                  echo "V2_HEALTH_MATCH $path $actual"
+                else
+                  echo "V2_HEALTH_WAIT $path expected=$expected actual=$actual"
+                fi
+              else
+                echo "V2_HEALTH_WAIT $path HTTP unavailable"
+              fi
+            done </tmp/v2-published-health/expected.txt
+            if test "$good" -eq 6; then
+              echo 'V2_PRODUCTION_PUBLIC_HEALTH_PASS 6/6 exact Git blobs'
+              exit 0
+            fi
+            echo "V2_HEALTH_ATTEMPT $attempt match=$good/6"
+            sleep 10
+          done
+          echo 'V2_PUBLIC_HEALTH_UNCONFIRMED: do not change refs or settings automatically'
+          exit 1
+      - name: Reconfirm refs after public verification
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/iront1996/noname_xingbei/git/ref/heads/feature/image-preload-cache --jq '.object.sha')" = '63dc317091cedc121a792329726093a4ef9e9a53'
+          test "$(gh api repos/iront1996/noname_xingbei/git/ref/heads/backup/v2-before-update-20261224-caa9360ad9b5 --jq '.object.sha')" = 'caa9360ad9b575eb2bb5f23245c7a7e39525f13f'
