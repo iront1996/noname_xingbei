@@ -24,7 +24,8 @@ function parseList(file,name){
  assert.ok(m,"Cannot parse "+file);return m[1].split("\n").filter(l=>!/^\s*\/\//.test(l)).join("\n").match(/["'][^"'\n]+["']/g).map(v=>v.slice(1,-1));
 }
 function treeChecks(){
- assert.equal(head,process.env.GITHUB_SHA);assert.equal(process.env.GITHUB_REF_NAME,r.branch);assert.equal(git("rev-parse","HEAD^"),r.parent);assert.equal(git("rev-parse",r.parent+"^{tree}"),r.parentTree);assert.equal(git("rev-parse",r.baseline+"^{tree}"),r.baselineTree);
+ assert.equal(head,process.env.GITHUB_SHA);assert.equal(process.env.GITHUB_REF_NAME,r.branch);assert.equal(git("rev-parse","HEAD^"),r.immediateParent);assert.equal(git("rev-parse",r.immediateParent+"^{tree}"),r.immediateParentTree);assert.equal(git("rev-parse",r.immediateParent+"^"),r.parent);assert.equal(git("rev-parse",r.parent+"^{tree}"),r.parentTree);
+ const immediate=gitTree(r.immediateParent);assert.deepEqual([...new Set([...immediate.keys(),...local.keys()])].filter(k=>JSON.stringify(immediate.get(k))!==JSON.stringify(local.get(k))).sort(),r.immediateChanges);assert.equal(git("rev-parse",r.baseline+"^{tree}"),r.baselineTree);
  for(const ref of ["refs/remotes/origin/feature/image-preload-cache","refs/remotes/origin/backup/v2-before-update-20261224-caa9360ad9b5"]){assert.equal(git("rev-parse",ref),r.baseline);assert.equal(git("rev-parse",ref+"^{tree}"),r.baselineTree);}
  assert.equal(sha(local,"ops/v2-174-gameplay-only-scope-20261225.json"),r.priorGameplayScopeBlob);assert.equal(sha(local,"ops/v2-174-resource-exception-ledger.json"),r.priorLedgerBlob);
  const changes=[...new Set([...local.keys(),...previous.keys()])].filter(p=>JSON.stringify(local.get(p))!==JSON.stringify(previous.get(p))).sort();
@@ -33,7 +34,7 @@ function treeChecks(){
  const audioLedger=j(scope.previousAudioLedger.path);assert.equal(audioLedger.items.length,1275);assert.ok(audioLedger.items.every(x=>!local.has(x.path)));
  report.mediaBaseline=[...base.keys()].filter(isExcludedMedia).length;report.mediaCandidate=[...local.keys()].filter(isExcludedMedia).length;
  report.changedFiles=changes;localCase();
- const p=compat.approvedCaseRepair;for(const x of lock.files){if(isExcludedMedia(x.path)){continue;}if(x.path===p.path||x.path===p.assetDeclaration.path)continue;assert.equal(sha(local,x.path),x.gitBlob,"Original reviewed blob drift "+x.path);assert.equal(hash(readFileSync(x.path)),x.sha256,"Reviewed bytes drift "+x.path);}
+ const p=compat.approvedCaseRepair;for(const x of lock.files){if(isExcludedMedia(x.path)){continue;}if(x.path===p.path||x.path===p.assetDeclaration.path)continue;const approved=r.ownedLockedChanges.find(a=>a.path===x.path);if(approved){assert.equal(x.gitBlob,approved.previousBlob);assert.equal(sha(previous,x.path),approved.previousBlob);assert.equal(sha(local,x.path),approved.approvedNewBlob);continue;}assert.equal(sha(local,x.path),x.gitBlob,"Original reviewed blob drift "+x.path);assert.equal(hash(readFileSync(x.path)),x.sha256,"Reviewed bytes drift "+x.path);}
  for(const x of repair.images){assert.equal(sha(local,x.path),x.gitBlob);assert.equal(hash(readFileSync(x.path)),x.sha256);}
  const allowed=new Set([...prior.exceptions.map(x=>x.path),...r.nine.map(x=>x.path)]);const missing=new Map(),declarations=[];
  const check=(path,origin)=>{assert.ok(path&&!path.startsWith("/")&&!path.includes("..")&&!path.includes("\\"),"Unsafe declared path");if(!local.has(path)){if(!missing.has(path))missing.set(path,[]);missing.get(path).push(origin);}};

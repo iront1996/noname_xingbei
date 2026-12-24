@@ -87,5 +87,29 @@
     }
   ],
   "testPolicy": "A failed or incomplete test keeps candidate HOLD; all media requests blocked, no external media downloaded or served. No release without user's express approval.",
-  "releaseAuthorized": false
+  "releaseAuthorized": false,
+  "firstAttempt": {
+    "commit": "381eeae9bb0c0a2089a92cb99ca6570786039a7c",
+    "tree": "44f4f31e36a7d32a47a9dc03c049da9127bacd2b",
+    "run": 51653890567,
+    "result": "Guard failed on historical locked owned sync script; no game files or media changed. Add exact approved old/new blob identities for two policy tools only."
+  },
+  "ownedLockedChanges": [
+    {
+      "path": "tools/v2-published-release-sync.mjs",
+      "previousBlob": "7365f348f3fe312a25f2221173649abb607a534f",
+      "approvedNewBlob": "2f71aaec2c350a6e63f150e3f7094728a80284d5"
+    },
+    {
+      "path": "tools/v2-upstream-sync.mjs",
+      "previousBlob": "6c171135aa6058212720f1862f6e8f35cddc8ec8",
+      "approvedNewBlob": "a6450d42fc760171ae81939e2c6302a807f6eb02"
+    }
+  ],
+  "immediateParent": "381eeae9bb0c0a2089a92cb99ca6570786039a7c",
+  "immediateParentTree": "44f4f31e36a7d32a47a9dc03c049da9127bacd2b",
+  "immediateChanges": [
+    "ops/v2-174-gameplay-final-review-20261225.json",
+    "tools/v2-174-gameplay-final-review.mjs"
+  ]
 }
