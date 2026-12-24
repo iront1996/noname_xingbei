@@ -5,7 +5,8 @@ import {readFileSync,mkdirSync,writeFileSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {resolve} from "node:path";
 import {execFileSync} from "node:child_process";
-export const isExcludedMedia=p=>/(^|\/)(?:audio|music|sounds?|voices?|bgm|sfx|voiceover|video)(?:\/|$)|\.(?:mp3|ogg|oga|wav|wave|m4a|aac|flac|opus|mid|midi|weba|wma|aif|aiff|caf|amr|mpga|m4b|mp2|au|mp4|webm|m3u8|mov|mkv|avi|m4v|3gp|vob|flv|mpe?g)$/i.test(p);
+const mediaSuffix=p=>/\.(?:mp3|ogg|oga|wav|wave|m4a|aac|flac|opus|mid|midi|weba|wma|aif|aiff|caf|amr|mpga|m4b|mp2|au|mp4|webm|m3u8|mov|mkv|avi|m4v|3gp|vob|flv|mpe?g)$/i.test(p);
+export const isExcludedMedia=p=>mediaSuffix(p)||(/(^|\/)(?:audio|music|sounds?|voices?|bgm|sfx|voiceover|video)(?:\/|$)/i.test(p)&&!/^theme\/music\/.+\.(?:css|webp|avif|png|jpe?g|gif)$/i.test(p));
 export function validatePath(p){assert.equal(typeof p,"string");assert.ok(p.length>0&&!p.startsWith("/")&&!p.includes("\\")&&!/[?#%\x00-\x1f]/.test(p)&&p.split("/").every(s=>s!==""&&s!=="."&&s!==".."),"Unsafe source path");return p;}
 export function isEligiblePublicPath(p){try{validatePath(p);return !isExcludedMedia(p)&&/\.(?:js|mjs|cjs|ts|css|json|html|webp|avif|png|jpe?g|gif)$/i.test(p);}catch{return false;}}
 export function mediaDelta(a,b){return changed(a,b).filter(x=>isExcludedMedia(x.path));}
@@ -19,8 +20,10 @@ async function api(repo,endpoint){
  assert.ok(["RancherJie/noname_xingbei","RancherJie/noname_xingbei_extension"].includes(repo));
  assert.match(endpoint,/^(?:git\/commits\/[0-9a-f]{40}|git\/trees\/[0-9a-f]{40}\?recursive=1)$/);
  const url="https://api.github.com/repos/"+repo+"/"+endpoint;
- const r=await fetch(url,{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(30000),headers:{"Accept":"application/vnd.github+json","User-Agent":"v2-gameplay-metadata-review"}});
- assert.equal(r.status,200,"Original Git metadata unavailable");return r.json();
+ const headers={"Accept":"application/vnd.github+json","User-Agent":"v2-gameplay-metadata-review"};
+ if(process.env.V2_API_TOKEN)headers.Authorization="Bearer "+process.env.V2_API_TOKEN;
+ const r=await fetch(url,{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(30000),headers});
+ assert.equal(r.status,200,"Original Git metadata unavailable (rate remaining "+(r.headers.get("x-ratelimit-remaining")??"unknown")+")");return r.json();
 }
 export async function upstreamTree(repo,commit){
  assert.ok(sha(commit));const c=await api(repo,"git/commits/"+commit);assert.equal(c.sha,commit);assert.ok(sha(c.tree.sha));
@@ -32,7 +35,9 @@ async function plan(main,ext){
  const report={mode:"READ_ONLY_AUDIO_FREE_SYNC_PLAN",pins:{main:c.upstream.mainPin,extension:c.upstream.extensionPin},latest:{main,extension:ext},excluded:[],review:[],errors:[],releaseAuthorized:false};
  try{
   for(const [repo,old,latest] of [[c.upstream.main,c.upstream.mainPin,main],[c.upstream.extension,c.upstream.extensionPin,ext]]){
-   const a=await upstreamTree(repo,old),b=old===latest?a:await upstreamTree(repo,latest);const d=classifyDelta(a,b);
+   // A matched immutable commit SHA needs no repeated API inventory request.
+   if(old===latest)continue;
+   const a=await upstreamTree(repo,old),b=await upstreamTree(repo,latest);const d=classifyDelta(a,b);
    for(const key of ["excluded","review"])report[key].push(...d[key].map(x=>({...x,repo})));
   }
   report.result=report.review.length?"NON_AUDIO_CHANGE_REVIEW_REQUIRED":"NO_GIT_GAMEPLAY_DELTA";

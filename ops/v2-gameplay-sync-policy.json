@@ -8,7 +8,7 @@
   },
   "publicOrigin": "https://rancherjie.github.io/noname_xingbei/",
   "scope": "gameplay logic, essential UI and original necessary images; no new/changed music, voice, sound, other media",
-  "audioRule": "Directories named audio, music, sounds, voices, bgm etc and known audio/video extensions are excluded from synchronization; existing official audio tree entries must remain byte-identical, no upstream media GET, no external repository checkout, no legacy write path.",
+  "audioRule": "Directories named audio, music, sounds, voices, bgm etc and known audio/video extensions are excluded from synchronization; existing official audio tree entries must remain byte-identical, no upstream media GET, no external repository checkout, no legacy write path. The pre-existing visual theme/music directory CSS and recognized image formats are visual assets rather than audio; real audio/video extensions remain excluded even there.",
   "operation": "Scheduled candidate branch runs metadata-only Git delta + exact scoped public-site checks and reports review requirements. Audio-only upstream changes are ignored. Any nonaudio source drift is fail-closed for candidate materialization and explicit approval; no automatic production publication until a reviewed, audio-free acquisition path is separately approved. No unsafe legacy full-tree import.",
   "newScopeReleaseAuthorized": false
 }

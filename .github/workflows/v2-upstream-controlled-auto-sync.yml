@@ -58,6 +58,7 @@ jobs:
         env:
           UPSTREAM_SHA: ${{ needs.preflight.outputs.upstream }}
           EXTENSION_SHA: ${{ needs.preflight.outputs.extension }}
+          V2_API_TOKEN: ${{ github.token }}
         run: node tools/v2-gameplay-sync-policy.mjs plan "$UPSTREAM_SHA" "$EXTENSION_SHA"
       - uses: actions/upload-artifact@v4
         if: always()

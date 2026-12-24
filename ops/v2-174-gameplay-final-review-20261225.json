@@ -106,10 +106,21 @@
       "approvedNewBlob": "a6450d42fc760171ae81939e2c6302a807f6eb02"
     }
   ],
-  "immediateParent": "381eeae9bb0c0a2089a92cb99ca6570786039a7c",
-  "immediateParentTree": "44f4f31e36a7d32a47a9dc03c049da9127bacd2b",
+  "immediateParent": "3e10420a82344bfefeb731f749bdf405e8fd3f40",
+  "immediateParentTree": "6824ab8a9f6bf8aa311f9398ad7aa575757c9d66",
   "immediateChanges": [
+    ".github/workflows/v2-174-gameplay-final-review.yml",
+    ".github/workflows/v2-upstream-controlled-auto-sync.yml",
     "ops/v2-174-gameplay-final-review-20261225.json",
-    "tools/v2-174-gameplay-final-review.mjs"
-  ]
+    "ops/v2-gameplay-sync-policy.json",
+    "tests/v2-gameplay-sync-policy.mjs",
+    "tools/v2-174-gameplay-final-review.mjs",
+    "tools/v2-gameplay-sync-policy.mjs"
+  ],
+  "secondAttempt": {
+    "commit": "3e10420a82344bfefeb731f749bdf405e8fd3f40",
+    "tree": "6824ab8a9f6bf8aa311f9398ad7aa575757c9d66",
+    "run": 51654087006,
+    "observed": "Exact tree, 9 original-site HEAD checks, all 130 gameplay visual bytes, saved simple theme and legacy card-style native startup/deal/visible hands, and exact local canonical portrait decode passed; public text failed because visual theme/music/style.css was incorrectly classified as media, original metadata plan failed HTTP403. Preserve results and rerun on final exact commit."
+  }
 }

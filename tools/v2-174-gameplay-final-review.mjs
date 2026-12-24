@@ -24,7 +24,7 @@ function parseList(file,name){
  assert.ok(m,"Cannot parse "+file);return m[1].split("\n").filter(l=>!/^\s*\/\//.test(l)).join("\n").match(/["'][^"'\n]+["']/g).map(v=>v.slice(1,-1));
 }
 function treeChecks(){
- assert.equal(head,process.env.GITHUB_SHA);assert.equal(process.env.GITHUB_REF_NAME,r.branch);assert.equal(git("rev-parse","HEAD^"),r.immediateParent);assert.equal(git("rev-parse",r.immediateParent+"^{tree}"),r.immediateParentTree);assert.equal(git("rev-parse",r.immediateParent+"^"),r.parent);assert.equal(git("rev-parse",r.parent+"^{tree}"),r.parentTree);
+ assert.equal(head,process.env.GITHUB_SHA);assert.equal(process.env.GITHUB_REF_NAME,r.branch);assert.equal(git("rev-parse","HEAD^"),r.immediateParent);assert.equal(git("rev-parse",r.immediateParent+"^{tree}"),r.immediateParentTree);assert.equal(git("rev-parse",r.immediateParent+"^"),r.firstAttempt.commit);assert.equal(git("rev-parse",r.firstAttempt.commit+"^"),r.parent);assert.equal(git("rev-parse",r.parent+"^{tree}"),r.parentTree);
  const immediate=gitTree(r.immediateParent);assert.deepEqual([...new Set([...immediate.keys(),...local.keys()])].filter(k=>JSON.stringify(immediate.get(k))!==JSON.stringify(local.get(k))).sort(),r.immediateChanges);assert.equal(git("rev-parse",r.baseline+"^{tree}"),r.baselineTree);
  for(const ref of ["refs/remotes/origin/feature/image-preload-cache","refs/remotes/origin/backup/v2-before-update-20261224-caa9360ad9b5"]){assert.equal(git("rev-parse",ref),r.baseline);assert.equal(git("rev-parse",ref+"^{tree}"),r.baselineTree);}
  assert.equal(sha(local,"ops/v2-174-gameplay-only-scope-20261225.json"),r.priorGameplayScopeBlob);assert.equal(sha(local,"ops/v2-174-resource-exception-ledger.json"),r.priorLedgerBlob);

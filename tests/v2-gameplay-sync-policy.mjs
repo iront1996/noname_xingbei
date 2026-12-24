@@ -9,6 +9,7 @@ const added=new Map(base);added.set("extension/e/VoIcE/new.WAV",x(4));added.set(
 const d=classifyDelta(base,added);assert.equal(d.excluded.length,3);assert.equal(d.review.length,0);assert.throws(()=>assertNoMediaDelta(base,added));
 const clean=new Map(base);clean.set("mode/xingBei.js",x(4));assert.equal(classifyDelta(base,clean).review.length,1);assertNoMediaDelta(base,clean);
 for(const p of ["audio/a.mp3","extension/e/audio/a.js","extension/e/voice/a","foo.M4A","foo.OPUS","foo.webm","music/foo.ogg","extension/e/sounds/a.WAV","a.midi","a.flac"]) {assert.ok(isExcludedMedia(p),p);assert.equal(isEligiblePublicPath(p),false,p);}
+assert.ok(isExcludedMedia("theme/music/a.mp3"));assert.ok(!isExcludedMedia("theme/music/style.css"));assert.ok(isEligiblePublicPath("theme/music/style.css"));assert.ok(isEligiblePublicPath("theme/music/wood3.webp"));
 for(const p of ["game/update.js","extension/e/package.js","character/a.js","image/card/a.webp","noname/a.ts"]) assert.ok(isEligiblePublicPath(p),p);
 for(const p of ["../audio/a.mp3","https://x.test/a.js","foo/%2e%2e/a.js","/game/a.js","x\\audio/a.js","foo/a.js?x","foo/a.js#x"]) {assert.equal(isEligiblePublicPath(p),false,p);assert.throws(()=>validatePath(p));}
 for(const f of ["tools/v2-upstream-sync.mjs","tools/v2-published-release-sync.mjs"]){const args=f.includes("upstream")?["--prepare","a".repeat(40)]:["--sync","a".repeat(40),"a".repeat(40)];const r=spawnSync(process.execPath,[f,...args],{encoding:"utf8"});assert.notEqual(r.status,0);assert.match(r.stderr,/disabled by V2 gameplay-only policy/);}

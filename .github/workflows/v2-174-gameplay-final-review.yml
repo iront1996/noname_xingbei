@@ -61,6 +61,8 @@ jobs:
         with:
           node-version: '22'
       - name: Execute read-only verification
+        env:
+          V2_API_TOKEN: ${{ github.token }}
         run: |
           test "$(git ls-remote https://github.com/RancherJie/noname_xingbei.git refs/heads/master | cut -f1)" = "f743f46788d01ff45c549f468d28e859316e5725"
           test "$(git ls-remote https://github.com/RancherJie/noname_xingbei_extension.git refs/heads/master | cut -f1)" = "d3e8c4b8bbca6db89d4a8b57c2dfe7e7b20fb7cf"
