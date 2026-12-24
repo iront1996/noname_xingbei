@@ -38,7 +38,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF_NAME" = "$RC_REF"
-          test "$(git rev-parse HEAD^)" = "$PRIOR"
+          test "$(git rev-parse HEAD^)" = 0e684cc29ad0fcdedc06f8192f3728c9802c9464
+          test "$(git rev-parse HEAD^^)" = "$PRIOR"
           test "$(git rev-parse "$FORMAL_SHA^{tree}")" = "$FORMAL_TREE"
           test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = "$FORMAL_SHA"
           test "$(git ls-remote origin refs/heads/backup/v2-before-update-20261224-caa9360ad9b5 | cut -f1)" = "$FORMAL_SHA"
