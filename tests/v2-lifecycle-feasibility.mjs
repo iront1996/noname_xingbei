@@ -45,7 +45,7 @@ try{
   const act=el=>c.mobile?el.tap({timeout:15000}):el.click({timeout:15000});
   const state=()=>page.evaluate(async()=>{
    const {lib,game,_status}=await import("/noname.js");
-   return {mode:lib.config.mode,versus:lib.config.mode_config.xingBei?.versus_mode??null,choose:lib.config.mode_config.xingBei?.choose_number??null,chooseMode:lib.config.mode_config.xingBei?.choose_mode??null,teamSequence:lib.config.mode_config.xingBei?.team_sequence??null,freeChoose:lib.config.mode_config.xingBei?.free_choose??null,playerCount:game.players.length,meExists:!!game.me,firstActExists:!!_status.firstAct,handCounts:game.players.map(p=>p.countCards("h")),allInitialized:game.players.every(p=>!!p.name),eventName:_status.event?.name??null};
+   return {mode:lib.config.mode,versus:lib.config.mode_config.xingBei?.versus_mode??null,choose:lib.config.mode_config.xingBei?.choose_number??null,chooseMode:lib.config.mode_config.xingBei?.choose_mode??null,teamSequence:lib.config.mode_config.xingBei?.team_sequence??null,freeChoose:lib.config.mode_config.xingBei?.free_choose??null,playerCount:game.players.length,meExists:!!game.me,firstActExists:!!_status.firstAct,handCounts:game.players.map(p=>p.countCards("h")),startCardCounts:game.players.map(p=>Array.isArray(p._start_cards)?p._start_cards.length:null),allInitialized:game.players.every(p=>!!p.name),eventName:_status.event?.name??null};
   });
   try{
    await page.goto(base,{waitUntil:"domcontentloaded",timeout:60000});
@@ -81,17 +81,27 @@ try{
    const selectable=page.locator(".dialog .button.selectable").filter({visible:true});
    await selectable.first().waitFor({state:"visible",timeout:15000});
    await act(selectable.first());
-   const confirm=page.locator(".control").getByText("确定",{exact:true}).filter({visible:true});
-   if(await confirm.count()===1&&await confirm.isVisible())await act(confirm);
+   // Native auto-confirm may already advance the event and remove the button.
+   // Resolve this from the actual engine event, never from a fabricated outcome.
+   await page.waitForTimeout(1500);
+   const selectedState=await state();
+   console.log("V2_FEASIBILITY_AFTER_CHOICE",JSON.stringify({name:c.name,state:selectedState}));
+   if(selectedState.eventName==="chooseButton"&&!selectedState.allInitialized){
+    const confirm=page.locator(".control").getByText("确定",{exact:true}).filter({visible:true});
+    if(await confirm.count()===1&&await confirm.isVisible()){
+     try{await (c.mobile?confirm.tap({timeout:3000}):confirm.click({timeout:3000}));}
+     catch(e){const now=await state();if(now.eventName==="chooseButton"&&!now.allInitialized)throw e;}
+    }
+   }
    phase="wait-native-deal";
    for(let i=0;i<35;i++){
     await page.waitForTimeout(500);
     evidence.after=await state();
-    if(evidence.after.playerCount===c.count&&evidence.after.allInitialized&&evidence.after.handCounts.every(n=>n>0)&&!evidence.after.eventName?.includes("chooseCharacter"))break;
+    if(evidence.after.playerCount===c.count&&evidence.after.allInitialized&&evidence.after.startCardCounts.every(n=>n!==null&&n>=4)&&!evidence.after.eventName?.includes("chooseCharacter"))break;
    }
    assert.equal(evidence.after.playerCount,c.count);
    assert.equal(evidence.after.allInitialized,true);
-   assert.ok(evidence.after.handCounts.every(n=>n>0),"Native initial hand not observed");
+   assert.ok(evidence.after.startCardCounts.every(n=>n!==null&&n>=4),"Native gameDraw recorded initial hands not observed");
    assert.equal(errors.length,0,"Page error after startup");
    evidence.drawPass=true;evidence.complete=true;
   }catch(e){evidence.error={phase,message:String(e)};console.log("V2_FEASIBILITY_CASE_ERROR",JSON.stringify({name:c.name,...evidence.error}));}
