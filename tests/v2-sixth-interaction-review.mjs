@@ -163,7 +163,7 @@ try{
  else{
   const bardPresent=()=>page.evaluate(async()=>{const {_status}=await import("/noname.js");return !!_status.event?.dialog?.buttons?.some(b=>b.link==="yinYouShiRen"&&b.classList.contains("selectable"));});
   if(!await bardPresent()){
-   const free=page.getByText("自由选角",{exact:true}).filter({visible:true});
+   const free=page.locator("#control").getByText("自由选角",{exact:true}).filter({visible:true});
    await free.waitFor({state:"visible",timeout:30000});await page.waitForFunction(()=>[...document.querySelectorAll(".control")].some(n=>n.textContent.trim()==="自由选角"&&!n.classList.contains("disabled")),{},{timeout:30000});
    await free.click();
   }
