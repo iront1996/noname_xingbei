@@ -27,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF_NAME" = integration/v2-174-comics-review-20261224
-          test "$(git rev-parse HEAD^)" = 93ac6857a6a4204fe7b199acddff0974891f75b5
+          test "$(git rev-parse HEAD^)" = 27d19f155d22c59526128a657ef40ad4cb27a091
           test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
           test "$(git ls-remote origin refs/heads/backup/v2-before-update-20261224-caa9360ad9b5 | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
           test "$(git rev-parse 'caa9360ad9b575eb2bb5f23245c7a7e39525f13f^{tree}')" = 28507d965aeb7b3ad1e17ef8016d28137f1ae0e0
@@ -45,7 +45,7 @@ jobs:
           console.log('V2_APPROVED_EXACT_OVERLAY_PASS');
           NODE
           test -z "$(git diff --name-only HEAD^ HEAD -- character/ card/ game/ mode/ noname/ extension/ ops/ tools/ audio/ image/ .github/workflows/v2-upstream-controlled-auto-sync.yml)"
-          for p in mode/xingBei.js tools/v2-xingbei-init-overlay.mjs tools/v2-upstream-sync.mjs tools/v2-approved-compat-stage.mjs tests/v2-public-site-audit.mjs tests/v2-approved-lifecycle.mjs tests/v2-approved-comics.mjs tests/v2-native-settlement-review.mjs tests/v2-fifth-native-review.mjs tests/v2-fifth-resource-review.mjs; do node --check "$p"; done
+          for p in mode/xingBei.js tools/v2-xingbei-init-overlay.mjs tools/v2-upstream-sync.mjs tools/v2-approved-compat-stage.mjs tests/v2-public-site-audit.mjs tests/v2-approved-lifecycle.mjs tests/v2-approved-comics.mjs tests/v2-native-settlement-review.mjs tests/v2-fifth-native-review.mjs tests/v2-fifth-resource-review.mjs tests/v2-sixth-interaction-review.mjs tests/v2-sixth-full-match.mjs; do node --check "$p"; done
       - name: Stage only previously reviewed 1.7.4 source and non-audio resources in isolated runner
         id: stage
         run: node tools/v2-approved-compat-stage.mjs
@@ -93,6 +93,20 @@ jobs:
         env:
           V2_FIFTH_PROFILE: extension
         run: node tests/v2-fifth-native-review.mjs
+      - name: Native Gospel and Bard interaction settlement
+        if: always() && !cancelled() && steps.review_server.outcome == 'success'
+        run: |
+          set +e
+          V2_SIXTH_PROFILE=gospel node tests/v2-sixth-interaction-review.mjs &
+          g=$!
+          V2_SIXTH_PROFILE=bard node tests/v2-sixth-interaction-review.mjs &
+          b=$!
+          wait "$g"; gs=$?
+          wait "$b"; bs=$?
+          test "$gs" -eq 0 && test "$bs" -eq 0
+      - name: Complete native offline 2v2 and 3v3 matches (extension enabled in 3v3)
+        if: always() && !cancelled() && steps.review_server.outcome == 'success'
+        run: node tests/v2-sixth-full-match.mjs
       - name: Explicit incomplete-review hold (no release or full-acceptance claim)
         if: always()
         run: echo 'V2_PARTIAL_REVIEW_ONLY_FULL_SOURCE_AUDIO_AND_SKILL_RESOLUTION_NOT_ACCEPTED_NO_RELEASE'
@@ -111,6 +125,9 @@ jobs:
             artifacts/v2-fifth-soul/
             artifacts/v2-fifth-extension/
             artifacts/v2-fifth-resource/
+            artifacts/v2-sixth-gospel/
+            artifacts/v2-sixth-bard/
+            artifacts/v2-sixth-full-match/
             artifacts/v2-comics/
           if-no-files-found: warn
   lifecycle-diagnostic:

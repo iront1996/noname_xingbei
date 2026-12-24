@@ -1,0 +1,166 @@
+#!/usr/bin/env node
+// Controlled native settlement probes. The disposable browser response alone
+// queues a fixture between native initial deal and native phaseLoop. All skills,
+// hooks, mark changes and damage are executed by the unmodified game engine.
+// No production file, network service or persisted game state is modified.
+import assert from "node:assert/strict";
+import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {createRequire} from "node:module";
+const {chromium}=createRequire(import.meta.url)("/tmp/v2-playwright/node_modules/playwright");
+const base="http://127.0.0.1:8765/";
+const runtime=readFileSync("mode/xingBei.js","utf8");
+const sha=s=>createHash("sha256").update(s).digest("hex");
+const anchor="game.gameDraw(firstChoose);\n            game.phaseLoop(firstChoose);";
+assert.equal(runtime.split(anchor).length,2,"Native startup anchor drift");
+const fixture=async function(event){
+ const {game,lib,get,ui,_status}=await import("/noname.js");
+ const executions=globalThis.__v2NativeSettlementExecutions=(globalThis.__v2NativeSettlementExecutions||0)+1;
+ const report=globalThis.__v2NativeSettlementReview={executions,profile:globalThis.__v2FifthProfile,finished:false,initialHands:game.players.map(p=>p._start_cards?.length??null),cases:[]};
+ const check=(value,label)=>{if(!value)throw Error(label);};
+ const run=async(name,fn)=>{const entry={name,pass:false};report.cases.push(entry);try{entry.detail=await fn();entry.pass=true;}catch(e){entry.error=String(e);entry.stack=e.stack||null;}console.log("V2_NATIVE_SETTLEMENT_CASE",JSON.stringify(entry));};
+ const mark=async(p,k,n)=>{const x=p.setZhiShiWu(k,n);if(x)await x;check(p.countZhiShiWu(k)===n,"Fixture mark "+k+" expected "+n+" got "+p.countZhiShiWu(k));};
+ const hook=async(name,trigger,player,extra={})=>{const x=game.createEvent(name,false);x.player=player;Object.assign(x,extra);x.setContent(async function(event){const y=event.trigger(event.reviewHook);if(y)await y;});x.reviewHook=trigger;await x;return x;};
+ const clean=async(p,keep=[])=>{let h=p.getCards("h").filter(c=>!keep.includes(c));if(h.length)await p.discard(h);};
+ const beforePhase=_status.currentPhase;
+ try{
+  check(executions===1&&report.initialHands.every(n=>n===4),"Native deal or fixture count incorrect");
+  check(game.players.length===4,"Expected 2v2");
+  const actor=game.players.find(p=>p.side!==game.me.side), mate=game.players.find(p=>p!==actor&&p.side===actor.side);
+  check(actor&&mate,"Missing native players");event.player=actor;_status.currentPhase=actor;
+  if(report.profile==="gospel"){
+   const recipient=game.me;
+   actor.addSkill(["sheZui","fuYin","daZuiQianCheng"]);
+   recipient.addSkill("daZuiLuBiaoX");await mark(recipient,"daZuiLuBiaoX",1);actor.storage.daZuiLuBiaoTarget=recipient;
+   const test=async(overflow)=>{
+    await clean(recipient); const targetCount=overflow?recipient.getHandcardLimit():0;
+    if(targetCount>0)await recipient.draw(targetCount);
+    check(recipient.countCards("h")===targetCount,"Recipient native hand prep failed");
+    const drawn=mate.getCards("h")[0]||get.cards(1)[0];
+    if(!mate.getCards("h").includes(drawn))await mate.gain(drawn,"gain2");
+    await clean(mate,[drawn]);check(mate.countCards("h")===1,"Unique victim card required");
+    await mark(actor,"daZuiQianCheng",0);
+    if(actor.zhiLiao!==1)await actor.changeZhiLiao(1-actor.zhiLiao,actor);
+    check(actor.zhiLiao===1&&actor.storage.daZuiLuBiaoTarget===recipient,"Gospel precondition");
+    actor.storage.fuYinCard=recipient.getCards("h")[0]||null; // stale previous record must be replaced by native content
+    globalThis.__v2OverflowCard=overflow?drawn:null;
+    const start=game.getGlobalHistory("everything").length;
+    await hook("faShu","faShuEnd",actor,{yingZhan:false});
+    const history=game.getGlobalHistory("everything").slice(start);
+    const movements=history.filter(e=>["discard","gain"].includes(e.name)&&Array.isArray(e.cards)&&e.cards.includes(drawn)).map(e=>({name:e.name,player:e.player?.name,recipient:e.player===recipient,actor:e.player===actor,fromMate:e.player===mate,overflow:e.baoPai===true}));
+    const result={overflow,card:drawn.cardid,position:get.position(drawn,true),recorded:actor.storage.fuYinCard===drawn,recipientHas:recipient.getCards("h").includes(drawn),actorHas:actor.getCards("h").includes(drawn),piety:actor.countZhiShiWu("daZuiQianCheng"),actorHealing:actor.zhiLiao,movements,overflowChoice:globalThis.__v2OverflowSelection||null,relatedMoraleEvents:history.filter(e=>e.name==="changeShiQi"&&e.num<0).length};
+    globalThis.__v2OverflowCard=null;
+    check(result.recorded&&result.piety===1&&result.actorHealing===0&&!result.actorHas,"Native Gospel/absolution settlement mismatch "+JSON.stringify(result));
+    check(movements.filter(e=>e.name==="gain"&&e.recipient).length===1&&movements.some(e=>e.name==="discard"&&e.fromMate)&&!movements.some(e=>e.name==="gain"&&e.actor),"Card conservation violation "+JSON.stringify(result));
+    if(overflow)check(result.position==="d"&&!result.recipientHas&&movements.some(e=>e.name==="discard"&&e.recipient&&e.overflow)&&result.overflowChoice?.card===drawn.cardid,"Exact card overflow not observed "+JSON.stringify(result));
+    else check(result.recipientHas&&result.position==="h","Normal gain did not persist "+JSON.stringify(result));
+    return result;
+   };
+   await run("absolution-gospel-normal-transfer",()=>test(false));
+   await run("absolution-gospel-same-card-overflow",()=>test(true));
+  }else{
+   await run("bard-rhapsody-concerto-native-order",async()=>{
+    const holder=mate, foes=game.players.filter(p=>p.side!==actor.side);
+    check(foes.length===2,"Two legal opponents required");
+    actor.addSkill(["chenLunXieZouQu","lingGan","jinJiShiPian","yongHengQiuTuXingTai"]);
+    if(actor.isHengZhi())await actor.chongZhi();
+    await mark(actor,"lingGan",0);await clean(actor);for(const f of foes)await clean(f);
+    // Select a controlled same-element set of real cards from the native card pile;
+    // never construct cards, replace skill functions, or fabricate a choice result.
+    const cards=[...ui.cardPile.childNodes].filter(c=>get.type(c)==="gongJi"&&Number(get.value(c,actor))<6);
+    const groups=new Map();for(const c of cards){const x=get.xiBie(c);if(x){if(!groups.has(x))groups.set(x,[]);groups.get(x).push(c);}}
+    const pair=[...groups.values()].find(cs=>cs.length>=2);
+    check(pair,"No legal low-value same-element pair in native deck");
+    const other=[...ui.cardPile.childNodes].find(c=>c!==pair[0]&&c!==pair[1]);
+    check(other&&actor.getHandcardLimit()>=3,"Three real cards needed for option one");
+    await actor.gain([pair[0],pair[1],other],"gain2");check(actor.countCards("h")===3,"Native three-card setup failed");
+    holder.addSkill("yongHengYueZhang");await mark(holder,"yongHengYueZhang",1);
+    holder.storage.yongHengYueZhang_player=actor;actor.storage.yongHengYueZhang_target=holder;
+    const start=game.getGlobalHistory("everything").length;
+    await hook("phase","phaseBegin",holder);
+    const history=game.getGlobalHistory("everything").slice(start);
+    const triggered=history.filter(e=>["yongHengYueZhang_jiAngKuangXiangQu","chenLunXieZouQu","jinJiShiPian"].includes(e.name)).map(e=>({name:e.name,player:e.player?.name}));
+    const damage=history.filter(e=>e.name==="damage"&&e.source===actor&&foes.includes(e.player)).map(e=>({target:e.player.name,playerId:e.player.playerid,num:e.num,spell:e.faShu===true}));
+    const payments=history.filter(e=>e.name==="discard"&&e.player===actor&&e.cards?.length===2).map(e=>({ids:e.cards.map(c=>c.cardid),elements:e.cards.map(c=>get.xiBie(c))}));
+    const result={triggered,damage,payments,inspiration:actor.countZhiShiWu("lingGan"),hand:actor.countCards("h"),holderMark:holder.countZhiShiWu("yongHengYueZhang"),linkRemoved:!actor.storage.yongHengYueZhang_target,distinctVictims:new Set(damage.map(d=>d.playerId)).size};
+    const c=triggered.findIndex(e=>e.name==="chenLunXieZouQu"),j=triggered.findIndex(e=>e.name==="jinJiShiPian");
+    check(c>=0&&j>c&&triggered.filter(e=>e.name==="jinJiShiPian").length===1,"Expected concerto before a single later movement settlement "+JSON.stringify(result));
+    check(damage.length===2&&result.distinctVictims===2&&damage.every(d=>d.num===1&&d.spell),"Expected two native enemy spell damage events "+JSON.stringify(result));
+    check(payments.length===1&&payments[0].elements[0]===payments[0].elements[1]&&result.inspiration===2&&result.hand===1&&result.holderMark===0&&result.linkRemoved,"Native payment/mark/link mismatch "+JSON.stringify(result));
+    return result;
+   });
+  }
+ }catch(e){report.fatal={message:String(e),stack:e.stack||null};}
+ finally{_status.currentPhase=beforePhase;report.finished=true;}
+};
+// The original startup source is served unchanged except for queueing one
+// test-only native event. Its response is never persisted or released.
+const injected=runtime.replace(anchor,"game.gameDraw(firstChoose);\n            game.createEvent('v2NativeSettlementFixture',false).setContent("+fixture.toString()+");\n            game.phaseLoop(firstChoose);");
+const profile=process.env.V2_SIXTH_PROFILE;
+assert.ok(["gospel","bard"].includes(profile));
+const dir="artifacts/v2-sixth-"+profile;
+mkdirSync(dir,{recursive:true});
+const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+const ctx=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:"block"});
+let report=null,failed=null,routeHits=0;const errors=[];
+await ctx.addInitScript(p=>{globalThis.__v2FifthProfile=p;},profile);
+try{
+ await ctx.route("**/*",async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.origin!==new URL(base).origin||req.resourceType()==="media"||/\.(mp3|ogg|oga|wav|m4a|aac|flac|opus|mp4|webm|m3u8|mid|midi)$/i.test(u.pathname)){await route.abort();return;}
+  if(u.pathname==="/mode/xingBei.js"){
+   const response=await route.fetch();assert.equal(await response.text(),runtime,"Unexpected runtime bytes");
+   routeHits++;await route.fulfill({response,body:injected});return;
+  }
+  await route.continue();
+ });
+ await ctx.routeWebSocket(/.*/,s=>s.close({code:1000,reason:"isolated native review"}));
+ const page=await ctx.newPage();
+ page.on("dialog",d=>/GPL|开源声明|触屏|触摸/.test(d.message())?d.accept():d.dismiss());
+ page.on("pageerror",e=>{errors.push({message:String(e),stack:e.stack});console.log("V2_NATIVE_PAGEERROR",String(e));});
+ page.on("console",m=>{if(m.text().startsWith("V2_NATIVE_SETTLEMENT_CASE")||/百年战争·纷争|扩展资源准备失败/.test(m.text()))console.log("V2_BROWSER",m.text().slice(0,2000));});
+ page.on("requestfailed",req=>{if(decodeURIComponent(req.url()).includes("百年战争·纷争")&&!/\.(mp3|ogg|wav)$/i.test(req.url()))console.log("V2_EXTENSION_REQUEST_FAILED",req.url(),req.failure()?.errorText);});
+ await page.goto(base,{waitUntil:"domcontentloaded",timeout:60000});
+ const skip=page.getByText("跳过向导",{exact:true}).filter({visible:true});
+ await skip.waitFor({state:"visible",timeout:90000});
+ await page.evaluate(async()=>{const {game}=await import("/noname.js");game.saveConfig("versus_mode","two","xingBei");game.saveConfig("choose_number",3,"xingBei");});
+ const choose=page.getByText("选择角色",{exact:true}).filter({visible:true});
+ await skip.click();
+ await choose.waitFor({state:"visible",timeout:45000});
+ const selectable=page.locator(".dialog .button.selectable").filter({visible:true}).first();
+ await selectable.waitFor({state:"visible",timeout:15000});await selectable.click();
+ await page.waitForTimeout(1500);
+ const state=await page.evaluate(async()=>{const {game,_status}=await import("/noname.js");return {name:_status.event?.name,initialized:game.players.every(p=>!!p.name)};});
+ if(state.name==="chooseButton"&&!state.initialized){const confirm=page.locator(".control").getByText("确定",{exact:true}).filter({visible:true});if(await confirm.count()===1&&await confirm.isVisible())await confirm.click({timeout:3000});}
+ try{
+ for(let i=0;i<240;i++){
+  const observed=await page.evaluate(async()=>{
+   const {game,ui,_status}=await import("/noname.js");
+   if(globalThis.__v2NativeSettlementReview?.finished)return {finished:true};
+   const e=_status.event,card=globalThis.__v2OverflowCard;
+   if(card&&e?.name==="chooseToDiscard"&&e.player===game.me&&e.baoPai===true&&game.me.getCards("h").includes(card)&&card.classList.contains("selectable")){
+    // Use the actual original selectable card and confirm UI, not a synthetic result.
+    if(!ui.selected.cards.includes(card))ui.click.card.call(card);
+    if(ui.selected.cards.includes(card)&&ui.confirm?.str?.includes("o"))ui.click.ok();
+    globalThis.__v2OverflowSelection={card:card.cardid,event:e.name,selected:true};return {selected:card.cardid};
+   }
+   return {event:e?.name,overflow:e?.baoPai===true};
+  });
+  if(observed.finished)break;await page.waitForTimeout(300);
+ }
+}
+ finally{report=await page.evaluate(()=>globalThis.__v2NativeSettlementReview??null);}
+ assert.ok(routeHits>=1,"Fixture runtime response not served");
+ assert.equal(report?.executions,1,"Exactly one native fixture execution required; duplicate source reads are not duplicate events");
+ assert.equal(errors.length,0,"Native page error");
+ assert.equal(report?.finished,true,"Native fixture incomplete");
+ assert.equal(report.fatal,undefined,"Native fixture fatal: "+JSON.stringify(report.fatal));
+ assert.equal(report.cases.length,profile==="gospel"?2:1);assert.ok(report.cases.every(x=>x.pass),"One or more native settlement probes failed");
+}catch(e){failed=String(e);console.log("V2_NATIVE_SETTLEMENT_FAIL",failed);}
+finally{
+ await ctx.close();await browser.close();
+ assert.equal(sha(readFileSync("mode/xingBei.js","utf8")),sha(runtime),"Runtime file changed");
+ writeFileSync(dir+"/results.json",JSON.stringify({runtimeHash:sha(runtime),routeHits,report,errors,failed,note:"Controlled native fixture only. Not full character, extension, resource or release acceptance."},null,2));
+ console.log("V2_NATIVE_SETTLEMENT_RESULT",JSON.stringify({routeHits,report,errors,failed}));
+}
+assert.equal(failed,null);
