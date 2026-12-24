@@ -34,9 +34,10 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF_NAME" = "$REVIEW"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "96c9c08326f29c718f9c398d6daa523d4004d11b"
-          test "$(git rev-parse HEAD^^)" = "1f6b61cdc61755aa19597371fcd5f1a24f65e9a5"
-          test "$(git rev-parse HEAD^^^)" = "$BASE"
+          test "$(git rev-parse HEAD^)" = "57d1314a8d791ad2b2597b5ac684de022f9f0d98"
+          test "$(git rev-parse HEAD^^)" = "96c9c08326f29c718f9c398d6daa523d4004d11b"
+          test "$(git rev-parse HEAD^^^)" = "1f6b61cdc61755aa19597371fcd5f1a24f65e9a5"
+          test "$(git rev-parse HEAD^^^^)" = "$BASE"
           test "$(git rev-parse "$BASE^{tree}")" = "$BASE_TREE"
           test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = "$BASE"
           test "$(git ls-remote origin "refs/heads/$BACKUP" | cut -f1)" = "$BASE"
