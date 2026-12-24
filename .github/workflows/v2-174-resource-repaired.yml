@@ -1,0 +1,265 @@
+name: V2 1.7.4 resource repair and exact committed-tree acceptance (NO RELEASE)
+on:
+  push:
+    branches:
+      - integration/v2-174-resource-repaired-20261224
+permissions:
+  contents: read
+concurrency:
+  group: v2-174-resource-repaired-20261224
+  cancel-in-progress: false
+env:
+  RC_REF: integration/v2-174-resource-repaired-20261224
+  FORMAL_SHA: caa9360ad9b575eb2bb5f23245c7a7e39525f13f
+  FORMAL_TREE: 28507d965aeb7b3ad1e17ef8016d28137f1ae0e0
+  PRIOR: 931abb6d958f52a217f32f2586d68df7ae1dac36
+  UPSTREAM: f743f46788d01ff45c549f468d28e859316e5725
+  EXT_UPSTREAM: d3e8c4b8bbca6db89d4a8b57c2dfe7e7b20fb7cf
+jobs:
+  seal-reviewed-content:
+    if: github.repository == 'iront1996/noname_xingbei' && contains(github.event.head_commit.message, '[v2-resource-materialize]')
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      candidate: ${{ steps.seal.outputs.candidate }}
+      tree: ${{ steps.seal.outputs.tree }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify pinned refs and protected recovery baseline
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = "$RC_REF"
+          test "$(git rev-parse HEAD^)" = "$PRIOR"
+          test "$(git rev-parse "$FORMAL_SHA^{tree}")" = "$FORMAL_TREE"
+          test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = "$FORMAL_SHA"
+          test "$(git ls-remote origin refs/heads/backup/v2-before-update-20261224-caa9360ad9b5 | cut -f1)" = "$FORMAL_SHA"
+          test "$(git ls-remote origin refs/heads/integration/v2-174-release-candidate-20261224 | cut -f1)" = 71d089d7c6a5e6e9fb9d65a04d427dfa7b4c79b1
+          test "$(git ls-remote origin refs/heads/integration/v2-174-resource-repair-20261224 | cut -f1)" = "$PRIOR"
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei.git refs/heads/master | cut -f1)" = "$UPSTREAM"
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei_extension.git refs/heads/master | cut -f1)" = "$EXT_UPSTREAM"
+          test "$(git ls-remote origin "refs/heads/$RC_REF" | cut -f1)" = "$GITHUB_SHA"
+      - name: Retrieve exact resource classification evidence (reports only)
+        uses: actions/download-artifact@v4
+        with:
+          name: v2-resource-classification
+          run-id: 51612855434
+          github-token: ${{ github.token }}
+          path: /tmp/v2-resource-classification
+      - name: Seal only 54 exact original images; no audio or rule edits
+        id: seal
+        run: |
+          set -euo pipefail
+          node --check tools/v2-174-resource-materialize.mjs
+          node tools/v2-174-resource-materialize.mjs
+          mkdir -p /tmp/v2-sealed
+          git bundle create /tmp/v2-sealed/candidate.bundle "$GITHUB_SHA..HEAD"
+          git bundle verify /tmp/v2-sealed/candidate.bundle
+          git rev-parse HEAD > /tmp/v2-sealed/candidate-sha.txt
+          git rev-parse 'HEAD^{tree}' > /tmp/v2-sealed/candidate-tree.txt
+          echo "candidate=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-sealed-resource-candidate-bundle
+          path: /tmp/v2-sealed/
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-resource-repair-evidence
+          path: artifacts/v2-resource-repair/
+          if-no-files-found: warn
+  persist-candidate:
+    needs: seal-reviewed-content
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-sealed-resource-candidate-bundle
+          path: /tmp/v2-sealed
+      - name: Persist sealed fast-forward only to distinct integration branch
+        env:
+          CANDIDATE: ${{ needs.seal-reviewed-content.outputs.candidate }}
+          CANDIDATE_TREE: ${{ needs.seal-reviewed-content.outputs.tree }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = iront1996/noname_xingbei
+          test "$GITHUB_REF_NAME" = "$RC_REF"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat /tmp/v2-sealed/candidate-sha.txt)" = "$CANDIDATE"
+          test "$(cat /tmp/v2-sealed/candidate-tree.txt)" = "$CANDIDATE_TREE"
+          [[ "$CANDIDATE" =~ ^[a-f0-9]{40}$ && "$CANDIDATE_TREE" =~ ^[a-f0-9]{40}$ ]]
+          git bundle verify /tmp/v2-sealed/candidate.bundle
+          git fetch --no-tags /tmp/v2-sealed/candidate.bundle HEAD
+          test "$(git rev-parse FETCH_HEAD)" = "$CANDIDATE"
+          test "$(git rev-parse "$CANDIDATE^{tree}")" = "$CANDIDATE_TREE"
+          git merge-base --is-ancestor "$GITHUB_SHA" "$CANDIDATE"
+          test -z "$(git diff --name-only "$GITHUB_SHA" "$CANDIDATE" -- .github/workflows)"
+          test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = "$FORMAL_SHA"
+          test "$(git ls-remote origin refs/heads/backup/v2-before-update-20261224-caa9360ad9b5 | cut -f1)" = "$FORMAL_SHA"
+          test "$(git ls-remote origin refs/heads/integration/v2-174-release-candidate-20261224 | cut -f1)" = 71d089d7c6a5e6e9fb9d65a04d427dfa7b4c79b1
+          test "$(git ls-remote origin refs/heads/integration/v2-174-resource-repair-20261224 | cut -f1)" = "$PRIOR"
+          test "$(git ls-remote origin "refs/heads/$RC_REF" | cut -f1)" = "$GITHUB_SHA"
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei.git refs/heads/master | cut -f1)" = "$UPSTREAM"
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei_extension.git refs/heads/master | cut -f1)" = "$EXT_UPSTREAM"
+          git push origin "$CANDIDATE:refs/heads/$RC_REF"
+          test "$(git ls-remote origin "refs/heads/$RC_REF" | cut -f1)" = "$CANDIDATE"
+          test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = "$FORMAL_SHA"
+          test "$(git ls-remote origin refs/heads/backup/v2-before-update-20261224-caa9360ad9b5 | cut -f1)" = "$FORMAL_SHA"
+          test "$(git ls-remote origin refs/heads/integration/v2-174-release-candidate-20261224 | cut -f1)" = 71d089d7c6a5e6e9fb9d65a04d427dfa7b4c79b1
+          test "$(git ls-remote origin refs/heads/integration/v2-174-resource-repair-20261224 | cut -f1)" = "$PRIOR"
+          echo "V2_PERSISTED_CANDIDATE=$CANDIDATE TREE=$CANDIDATE_TREE NO_RELEASE"
+  final-committed-acceptance:
+    needs: [seal-reviewed-content, persist-candidate]
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CANDIDATE: ${{ needs.seal-reviewed-content.outputs.candidate }}
+      CANDIDATE_TREE: ${{ needs.seal-reviewed-content.outputs.tree }}
+    steps:
+      - uses: actions/checkout@v4
+        id: committed
+        with:
+          ref: ${{ needs.seal-reviewed-content.outputs.candidate }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prove checkout is the actual persisted candidate; verify source/asset inventory
+        id: inventory
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$CANDIDATE_TREE"
+          test "$(git ls-remote origin "refs/heads/$RC_REF" | cut -f1)" = "$CANDIDATE"
+          test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = "$FORMAL_SHA"
+          test "$(git ls-remote origin refs/heads/backup/v2-before-update-20261224-caa9360ad9b5 | cut -f1)" = "$FORMAL_SHA"
+          test "$(git ls-remote origin refs/heads/integration/v2-174-release-candidate-20261224 | cut -f1)" = 71d089d7c6a5e6e9fb9d65a04d427dfa7b4c79b1
+          test "$(git ls-remote origin refs/heads/integration/v2-174-resource-repair-20261224 | cut -f1)" = "$PRIOR"
+          node tools/v2-174-release-inventory.mjs
+      - name: Recheck every persisted repaired image and complete nightmare package
+        if: always() && !cancelled() && steps.committed.outcome == 'success'
+        run: node tools/v2-174-resource-repair-verify.mjs
+      - name: Check exact original text and approved V2 overlay bytes without replacing candidate
+        if: always() && !cancelled() && steps.committed.outcome == 'success'
+        run: node tests/v2-final-public-text-review.mjs
+      - name: Existing source safety contracts and cache integrity
+        if: always() && !cancelled() && steps.committed.outcome == 'success'
+        run: |
+          set -euo pipefail
+          node tests/v2-candidate-branch-contract.mjs
+          node tests/v2-published-unavailable-contract.mjs
+          node tools/sync-image-manifest.mjs --check
+          for p in mode/xingBei.js tools/v2-xingbei-init-overlay.mjs tools/v2-upstream-sync.mjs tools/v2-published-release-sync.mjs tools/v2-174-resource-materialize.mjs tools/v2-174-release-inventory.mjs; do node --check "$p"; done
+      - name: Install isolated Chromium
+        if: always() && !cancelled() && steps.committed.outcome == 'success'
+        id: chromium
+        run: |
+          mkdir -p /tmp/v2-playwright
+          npm install --prefix /tmp/v2-playwright --no-save --no-package-lock playwright@1.56.1
+          node /tmp/v2-playwright/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Serve exact committed checkout only
+        if: always() && !cancelled() && steps.chromium.outcome == 'success'
+        id: server
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/v2-rc-http.log 2>&1 &
+          echo $! >/tmp/v2-rc-http.pid
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/game/update.js >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Decode all 54 persisted WebP files in isolated Chromium with media and external requests blocked
+        if: always() && !cancelled() && steps.server.outcome == 'success'
+        run: node tests/v2-174-repaired-images.mjs
+      - name: Native startup and selected skill/extension checks
+        if: always() && !cancelled() && steps.server.outcome == 'success'
+        run: node tests/v2-approved-lifecycle.mjs
+      - name: Desktop and mobile comics
+        if: always() && !cancelled() && steps.server.outcome == 'success'
+        run: node tests/v2-approved-comics.mjs
+      - name: Native skill use damage and trigger settlement
+        if: always() && !cancelled() && steps.server.outcome == 'success'
+        run: node tests/v2-native-settlement-review.mjs
+      - name: Native 3v3 soul link
+        if: always() && !cancelled() && steps.server.outcome == 'success'
+        env:
+          V2_FIFTH_PROFILE: soul
+        run: node tests/v2-fifth-native-review.mjs
+      - name: Enabled extension character registry and native skill settlement
+        if: always() && !cancelled() && steps.server.outcome == 'success'
+        env:
+          V2_FIFTH_PROFILE: extension
+        run: node tests/v2-fifth-native-review.mjs
+      - name: Native Gospel and Bard payment and decline
+        if: always() && !cancelled() && steps.server.outcome == 'success'
+        run: |
+          set +e
+          V2_SIXTH_PROFILE=gospel node tests/v2-sixth-interaction-review.mjs &
+          g=$!
+          V2_SIXTH_PROFILE=bard-pay node tests/v2-sixth-interaction-review.mjs &
+          b=$!
+          wait "$g"; gs=$?
+          wait "$b"; bs=$?
+          V2_SIXTH_PROFILE=bard-decline node tests/v2-sixth-interaction-review.mjs
+          ds=$?
+          test "$gs" -eq 0 && test "$bs" -eq 0 && test "$ds" -eq 0
+      - name: Complete native offline 2v2 and 3v3 matches
+        if: always() && !cancelled() && steps.server.outcome == 'success'
+        run: node tests/v2-sixth-full-match.mjs
+      - name: Verify no tracked bytes or protected refs were modified
+        if: always() && !cancelled() && steps.committed.outcome == 'success'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$CANDIDATE_TREE"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          test "$(git ls-remote origin "refs/heads/$RC_REF" | cut -f1)" = "$CANDIDATE"
+          test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = "$FORMAL_SHA"
+          test "$(git ls-remote origin refs/heads/backup/v2-before-update-20261224-caa9360ad9b5 | cut -f1)" = "$FORMAL_SHA"
+          test "$(git ls-remote origin refs/heads/integration/v2-174-release-candidate-20261224 | cut -f1)" = 71d089d7c6a5e6e9fb9d65a04d427dfa7b4c79b1
+          test "$(git ls-remote origin refs/heads/integration/v2-174-resource-repair-20261224 | cut -f1)" = "$PRIOR"
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei.git refs/heads/master | cut -f1)" = "$UPSTREAM"
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei_extension.git refs/heads/master | cut -f1)" = "$EXT_UPSTREAM"
+          echo "V2_FINAL_COMMITTED_HEAD=$CANDIDATE TREE=$CANDIDATE_TREE MANUAL_APPROVAL_REQUIRED_NO_RELEASE"
+      - name: Close isolated server
+        if: always()
+        run: test ! -f /tmp/v2-rc-http.pid || kill "$(cat /tmp/v2-rc-http.pid)" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v2-resource-repaired-final-acceptance
+          path: |
+            artifacts/v2-release-final/
+            artifacts/v2-resource-repair-final/
+            artifacts/v2-final-source-review/
+            artifacts/v2-approved-lifecycle/
+            artifacts/v2-native-settlement/
+            artifacts/v2-fifth-soul/
+            artifacts/v2-fifth-extension/
+            artifacts/v2-sixth-gospel/
+            artifacts/v2-seventh-bard-pay/
+            artifacts/v2-seventh-bard-decline/
+            artifacts/v2-sixth-full-match/
+            artifacts/v2-comics/
+          if-no-files-found: warn

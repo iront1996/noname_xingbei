@@ -1,0 +1,32 @@
+#!/usr/bin/env node
+import assert from "node:assert/strict";
+import {readFileSync,writeFileSync,mkdirSync,existsSync} from "node:fs";
+import {execFileSync} from "node:child_process";
+import {createHash} from "node:crypto";
+import {parseExtensionPackage} from "./v2-174-resource-declarations.mjs";
+const git=(...a)=>execFileSync("git",a,{encoding:"utf8",maxBuffer:64*1024*1024}).trim();
+const hash=b=>createHash("sha256").update(b).digest("hex");
+const blob=b=>createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex");
+const lock=JSON.parse(readFileSync("ops/v2-174-resource-repair-lock.json","utf8"));
+assert.equal(lock.images.length,54);assert.equal(lock.media.length,1124);assert.equal(lock.desktop.length,26);assert.equal(lock.alternatives.length,16);assert.equal(lock.unavailable.length,10);
+const results={head:git("rev-parse","HEAD"),tree:git("rev-parse","HEAD^{tree}"),images:[],remaining:{media:lock.media.length,desktop:lock.desktop.length,unavailable:lock.unavailable.length,legacyAliases:lock.alternatives.length},errors:[],releaseAuthorized:false};
+let cursor=0;
+await Promise.all(Array.from({length:5},async()=>{while(cursor<lock.images.length){const row=lock.images[cursor++],p=row.path;try{
+ assert.match(p,/^extension\/十周年-噩梦人机\/image\/character\/chibi\/(?:default|nightmare)\/[A-Za-z0-9_]+\.webp$/);
+ const local=readFileSync(p);assert.equal(hash(local),row.sha256);assert.equal(blob(local),row.gitBlob);assert.equal(local.length,row.bytes);assert.equal(git("rev-parse","HEAD:"+p),row.gitBlob);
+ const r=await fetch("https://rancherjie.github.io/noname_xingbei/"+p.split("/").map(encodeURIComponent).join("/"),{redirect:"error",cache:"no-store",signal:AbortSignal.timeout(25000)});assert.equal(r.status,200);assert.match(r.headers.get("content-type")||"",/^image\/webp\b/i);const body=Buffer.from(await r.arrayBuffer());assert.deepEqual(local,body);
+ results.images.push({path:p,sha256:row.sha256,bytes:row.bytes,originalExact:true});
+}catch(e){results.errors.push({path:p,error:String(e).slice(0,300)});}}}));
+const prefix="extension/十周年-噩梦人机/";
+const pkg=parseExtensionPackage(readFileSync(prefix+"package.js","utf8"),prefix+"package.js");
+assert.equal(pkg.files.length,203);
+results.nightmareDeclared=pkg.files.length;
+results.nightmareMissing=pkg.files.filter(p=>!existsSync(prefix+p));
+assert.equal(results.nightmareMissing.length,0,"Nightmare package remains incomplete");
+for(const row of lock.media)assert.equal(existsSync(row.path),false,"No unreviewed media additions");
+assert.equal(git("status","--porcelain","--untracked-files=no"),"");
+mkdirSync("artifacts/v2-resource-repair-final",{recursive:true});
+writeFileSync("artifacts/v2-resource-repair-final/committed-repair.json",JSON.stringify(results,null,2)+"\n");
+console.log("V2_COMMITTED_RESOURCE_REPAIR_RESULT",JSON.stringify({head:results.head,tree:results.tree,imagesVerified:results.images.length,nightmareDeclared:results.nightmareDeclared,nightmareMissing:results.nightmareMissing,remaining:results.remaining,errors:results.errors}));
+assert.equal(results.images.length,54);
+assert.equal(results.errors.length,0);

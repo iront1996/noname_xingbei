@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {readFileSync,writeFileSync,mkdirSync,existsSync} from "node:fs";
 import {createHash} from "node:crypto";
+import {parseExtensionPackage} from "./v2-174-resource-declarations.mjs";
 const git=(...a)=>execFileSync("git",a,{encoding:"utf8",maxBuffer:64*1024*1024}).trim();
 const json=p=>JSON.parse(readFileSync(p,"utf8"));
 const lock=json("ops/v2-174-release-candidate-lock.json");
@@ -57,7 +58,7 @@ for(const name of pub.bundledExtensions){
  const p="extension/"+name+"/package.js";
  if(!local.has("extension/"+name+"/extension.js")){results.declared.missing.push({path:"extension/"+name+"/extension.js",scope:name});continue;}
  if(!local.has(p)){results.declared.unresolved.push({path:p,scope:name,reason:"No tracked package manifest"});continue;}
- try{const match=/^\s*extension\[(?:"[^"]+"|'[^']+')\]\s*=\s*(\{[\s\S]*\})\s*;?\s*$/.exec(readFileSync(p,"utf8"));assert.ok(match,"Unexpected package format");const pkg=JSON.parse(match[1]);assert.ok(Array.isArray(pkg.files));results.declared.extensionPackages.push({name,files:pkg.files.length});for(const path of pkg.files)checkPath("extension/"+name+"/"+path,name);}catch(e){results.declared.unresolved.push({path:p,scope:name,reason:String(e).slice(0,250)});}
+ try{const pkg=parseExtensionPackage(readFileSync(p,"utf8"),p);results.declared.extensionPackages.push({name,registeredName:pkg.name,files:pkg.files.length});for(const path of pkg.files)checkPath("extension/"+name+"/"+path,name);}catch(e){results.declared.unresolved.push({path:p,scope:name,reason:String(e).slice(0,250)});}
 }
 results.errors.push(...results.originalGit.unresolved.map(x=>x.path+": "+x.reason));
 results.errors.push(...results.declared.missing.map(x=>x.path+": missing from committed tree ("+x.scope+")"));
