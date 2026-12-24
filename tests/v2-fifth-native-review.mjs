@@ -142,14 +142,16 @@ try{
   await page.reload({waitUntil:"domcontentloaded",timeout:60000});
  }
  const choose=page.getByText("选择角色",{exact:true}).filter({visible:true});
+ const returnToGame=page.getByText("返回星杯传说",{exact:true}).filter({visible:true});
  // A native reload may already advance past the tutorial. Accept only an
  // observed original tutorial or character-selection UI, never a fabricated result.
  if(profile==="extension"){
-  try{await skip.or(choose).first().waitFor({state:"visible",timeout:60000});}catch(e){
+  try{await skip.or(choose).or(returnToGame).first().waitFor({state:"visible",timeout:60000});}catch(e){
    const observed=await page.evaluate(async()=>{const {lib,game,_status}=await import("/noname.js");return {enabled:lib.config["extension_百年战争·纷争_enable"],voice:game.getExtensionConfig("百年战争·纷争","voiceAudio"),mode:lib.config.mode,registered:Object.keys(lib.character).filter(k=>k.startsWith("bnzz_fz_")).length,event:_status.event?.name,body:document.body.innerText.slice(0,1600)};}).catch(e=>({error:String(e)}));console.log("V2_EXTENSION_RELOAD_STATE",JSON.stringify(observed));await page.screenshot({path:dir+"/reload-state.png"}).catch(()=>{});throw e;
   }
  }
- if(await skip.isVisible())await skip.click();
+ if(await returnToGame.isVisible()){console.log("V2_EXTENSION_NATIVE_TUTORIAL_RETURN");await returnToGame.click();}
+ else if(await skip.isVisible())await skip.click();
  await choose.waitFor({state:"visible",timeout:45000});
  const selectable=page.locator(".dialog .button.selectable").filter({visible:true}).first();
  await selectable.waitFor({state:"visible",timeout:15000});await selectable.click();
