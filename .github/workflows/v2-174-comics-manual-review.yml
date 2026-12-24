@@ -9,8 +9,60 @@ concurrency:
   group: v2-174-comics-review-20261224
   cancel-in-progress: false
 jobs:
+  lifecycle-diagnostic:
+    if: github.repository == 'iront1996/noname_xingbei' && contains(github.event.head_commit.message, '[v2-lifecycle-diagnostic-only]')
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check review-only ref, unchanged V2 and immutable recovery baseline
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = integration/v2-174-comics-review-20261224
+          test "$(git rev-parse HEAD^)" = 13070428e09299c8c180b98e6eff52b0dcf98840
+          test "$(git ls-remote origin refs/heads/feature/image-preload-cache | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
+          test "$(git ls-remote origin refs/heads/backup/v2-before-update-20261224-caa9360ad9b5 | cut -f1)" = caa9360ad9b575eb2bb5f23245c7a7e39525f13f
+          test "$(git rev-parse 'caa9360ad9b575eb2bb5f23245c7a7e39525f13f^{tree}')" = 28507d965aeb7b3ad1e17ef8016d28137f1ae0e0
+          test "$(git ls-remote https://github.com/RancherJie/noname_xingbei.git refs/heads/master | cut -f1)" = f743f46788d01ff45c549f468d28e859316e5725
+          test -z "$(git diff --name-only HEAD^ HEAD -- character/ card/ game/ mode/ noname/ extension/ ops/ tools/ audio/ image/)"
+          node --check tests/v2-lifecycle-trace.mjs
+      - name: Install disposable Chromium
+        run: |
+          mkdir -p /tmp/v2-playwright
+          npm install --prefix /tmp/v2-playwright --no-save --no-package-lock playwright@1.56.1
+          node /tmp/v2-playwright/node_modules/playwright/cli.js install --with-deps chromium
+      - name: Serve only the existing connected repository review base
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/v2-lifecycle-http.log 2>&1 &
+          echo $! > /tmp/v2-lifecycle-http.pid
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8765/game/update.js >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Observe original and existing review base startup without changing gameplay
+        run: node tests/v2-lifecycle-trace.mjs
+      - name: Stop isolated server
+        if: always()
+        run: test ! -f /tmp/v2-lifecycle-http.pid || kill "$(cat /tmp/v2-lifecycle-http.pid)" || true
+      - name: Upload trace (not release acceptance)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-lifecycle-diagnostic
+          path: artifacts/v2-lifecycle/
+          if-no-files-found: warn
   build-and-review:
-    if: github.repository == 'iront1996/noname_xingbei'
+    if: github.repository == 'iront1996/noname_xingbei' && !contains(github.event.head_commit.message, '[v2-lifecycle-diagnostic-only]')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -196,7 +248,7 @@ jobs:
           if-no-files-found: error
   publish-review-candidate:
     needs: build-and-review
-    if: github.repository == 'iront1996/noname_xingbei' && needs.build-and-review.result == 'success'
+    if: github.repository == 'iront1996/noname_xingbei' && needs.build-and-review.result == 'success' && !contains(github.event.head_commit.message, '[v2-lifecycle-diagnostic-only]')
     permissions:
       contents: write
     runs-on: ubuntu-24.04
