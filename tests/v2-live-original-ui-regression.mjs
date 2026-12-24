@@ -52,6 +52,7 @@ async function open(s){
  assert.ok(names.every(name=>state.extensions.includes(name)),s.name+" missing published extensions: "+JSON.stringify(state.extensions));
  assert.equal(state.enabled.find(x=>x.name==="无名杯UI优化包")?.enabled,true,s.name+" official UI optimization not enabled");
  assert.equal(state.enabled.find(x=>x.name==="十周年-AI优化版")?.enabled,true,s.name+" official AI extension not enabled");
+ assert.equal(state.enabled.find(x=>x.name==="百年战争·纷争")?.enabled,false,s.name+" new official extension must remain disabled by default");
  assert.ok(state.input.length>=1);
  console.log("V2_PUBLISHED_UI_STATE_"+s.name.toUpperCase().replace("-","_"),JSON.stringify(state));
  await page.screenshot({path:"artifacts/v2-live-ui/"+s.name+".png",animations:"disabled"});

@@ -26,7 +26,8 @@ const valid=p=>/^(?:extension\.js|info\.json|package\.js|README\.md|(?:bnzz|mark
 assert.ok(m.files.every(valid));
 assert.equal(git("ls-remote","https://github.com/"+m.extensionRepository+".git","refs/heads/master").split(/\s+/)[0],m.extensionGitHead,"Extension Git changed: review again");
 assert.equal(git("ls-files","--",prefix),"","Unexpected already tracked files; re-review provenance");
-assert.ok(read("game/config.js").includes(m.extension),"Official config no longer lists this extension");
+assert.match(read("noname/init/index.js"),/\{\s*name:\s*["']百年战争·纷争["']\s*,\s*enabled:\s*false\s*\}/,"Official initialization no longer registers the new extension disabled by default");
+assert.ok(JSON.parse(read("ops/v2-official-publication.json")).publishedTextOverlays.includes("noname/init/index.js"),"Registry must be official public overlay");
 const records=[];
 async function acquire(file){
  assert.ok(m.files.includes(file)&&valid(file));
