@@ -1,0 +1,992 @@
+{
+  "schema": "v2-resource-exception-ledger-v1",
+  "date": "2026-12-24",
+  "pins": {
+    "candidate": "5ec6de7b691eba12b72478e67999e5d9569b105a",
+    "candidateTree": "599efccb1e966e8d0b530026cb4a3c8dc24d333a",
+    "productionAndBackup": "caa9360ad9b575eb2bb5f23245c7a7e39525f13f",
+    "productionAndBackupTree": "28507d965aeb7b3ad1e17ef8016d28137f1ae0e0",
+    "mainUpstream": "f743f46788d01ff45c549f468d28e859316e5725",
+    "extensionUpstream": "d3e8c4b8bbca6db89d4a8b57c2dfe7e7b20fb7cf",
+    "priorRun": 51614337976,
+    "priorArtifact": 17780221027,
+    "diagnostic": "931abb6d958f52a217f32f2586d68df7ae1dac36",
+    "diagnosticRun": 51612855434,
+    "diagnosticArtifact": 17780085174,
+    "priorRepairLockBlob": "c88a1a7d56074215dfb6afdd9c8642c2d6a1ce24"
+  },
+  "sourceFiles": [
+    {
+      "path": "game/source.js",
+      "blob": "23e6c5669754af5cc5dce2bda4626bbfe7e5c2c0"
+    },
+    {
+      "path": "game/asset.js",
+      "blob": "57822b36ad981c399fd49ac7f8dc0e4b19315931"
+    },
+    {
+      "path": "character/boss.js",
+      "blob": "2a398bc5f88e5bba662d4bc9e75e1f3ce50ef84c"
+    },
+    {
+      "path": "noname/init/index.js",
+      "blob": "28b49269baacd68897bbb0ad4a0f903ef72a8c6b"
+    },
+    {
+      "path": "noname/init/node.js",
+      "blob": "1238df440a1e7fa13503189c23c758fe32b10ba9"
+    },
+    {
+      "path": "game/config.js",
+      "blob": "089a22fc1a67d2b111c6ba5c9423cef915e09226"
+    },
+    {
+      "path": "noname/library/index.js",
+      "blob": "66d5d022da2c0e1893873fa96845e9268d146837"
+    },
+    {
+      "path": "character/shenZiChuangLin.js",
+      "blob": "b77015e0b8216b64c9d9b4a151caa635ef417531"
+    }
+  ],
+  "scope": "Only exact V2 candidate browser resource paths. No release authority; not a global allowlist.",
+  "policy": {
+    "exceptions": "These are itemized, conditional adjudications; validation must re-establish evidence before use. Unchanged strict inventory must remain separately visible.",
+    "invalidateOn": "Any upstream/candidate source change, changed public missing status or replacement bytes, observed runtime demand, or scope change. No wildcard or audio exception; no deletion or fallback.",
+    "productionReleaseAuthorized": false
+  },
+  "exceptions": [
+    {
+      "path": "image/card/zhuanShu/jiLeMengJing.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/card/zhuanShu/jiLeMengJing.png",
+        "sha256": "388db658236fcf8b175ff6e8c950cf88639f7ee0c0fd8b6c3de052b97666fd90",
+        "candidateHash": "388db658236fcf8b175ff6e8c950cf88639f7ee0c0fd8b6c3de052b97666fd90",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/card/buff_A.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/card/buff_A.webp",
+        "sha256": "25713978325e3ff5e642c2392486b6d5b8f146edea45f837ec90137045ed2174",
+        "candidateHash": "25713978325e3ff5e642c2392486b6d5b8f146edea45f837ec90137045ed2174",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/card/buff_B.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/card/buff_B.webp",
+        "sha256": "14dba1424ca8bac62d9421ccece76b52b24fbd3484d161833f390f2499bc8f44",
+        "candidateHash": "14dba1424ca8bac62d9421ccece76b52b24fbd3484d161833f390f2499bc8f44",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/card/buff_C.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/card/buff_C.webp",
+        "sha256": "e13b19429e7293b8d091a23bd804908d158b6d38d0fab7155ad46ce7508d1939",
+        "candidateHash": "e13b19429e7293b8d091a23bd804908d158b6d38d0fab7155ad46ce7508d1939",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/card/buff_D.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/card/buff_D.webp",
+        "sha256": "37b5f91c2c3e4998a09cce35ac2ad3f36430e106a0410b58982e0854b06765b5",
+        "candidateHash": "37b5f91c2c3e4998a09cce35ac2ad3f36430e106a0410b58982e0854b06765b5",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/card/buff_E.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/card/buff_E.webp",
+        "sha256": "c337ba0cd228257caa2184295bef36de1a732db59f227d26229aa63f2c78fdad",
+        "candidateHash": "c337ba0cd228257caa2184295bef36de1a732db59f227d26229aa63f2c78fdad",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/mark/buff_A.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/mark/buff_A.webp",
+        "sha256": "aacf3015b9e00a159390b38af4dce6e80ed1cfce2ef4e9159ed205d44ddd53b0",
+        "candidateHash": "aacf3015b9e00a159390b38af4dce6e80ed1cfce2ef4e9159ed205d44ddd53b0",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/mark/buff_B.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/mark/buff_B.webp",
+        "sha256": "9d936e76343361149f1253120ab1e496a61c29306d511a363defad2f3aa753ec",
+        "candidateHash": "9d936e76343361149f1253120ab1e496a61c29306d511a363defad2f3aa753ec",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/mark/buff_C.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/mark/buff_C.webp",
+        "sha256": "0d5229ae0a83ef01a357797e49adc2d40e14c0a90bbaed5eaceeaa83afd1ecca",
+        "candidateHash": "0d5229ae0a83ef01a357797e49adc2d40e14c0a90bbaed5eaceeaa83afd1ecca",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/mark/buff_D.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/mark/buff_D.webp",
+        "sha256": "527f3676da5ffcc6bee08f08d786d80b25b69af8a14257de12e0e5c4a42ed8cf",
+        "candidateHash": "527f3676da5ffcc6bee08f08d786d80b25b69af8a14257de12e0e5c4a42ed8cf",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/mark/buff_E.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/mark/buff_E.webp",
+        "sha256": "37354146bf1b9793f66cf63cb44e717d481cfea52783cb12f7184de54b764891",
+        "candidateHash": "37354146bf1b9793f66cf63cb44e717d481cfea52783cb12f7184de54b764891",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/mark/di.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/mark/di.webp",
+        "sha256": "043700a3e1757c0ca9b6446b79d9d57f6450c610fcb4434d30347bd00d8c38ea",
+        "candidateHash": "043700a3e1757c0ca9b6446b79d9d57f6450c610fcb4434d30347bd00d8c38ea",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/mark/feng.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/mark/feng.webp",
+        "sha256": "49815b24dc35225aa32f3a70fc883892b0fd77c744de6a1e4c34a52fc3dc9b15",
+        "candidateHash": "49815b24dc35225aa32f3a70fc883892b0fd77c744de6a1e4c34a52fc3dc9b15",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/mark/huo.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/mark/huo.webp",
+        "sha256": "15f1eb1335b765ab6210d516e513a63366b61a45ae739d64eb20a51eee736d3f",
+        "candidateHash": "15f1eb1335b765ab6210d516e513a63366b61a45ae739d64eb20a51eee736d3f",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/mark/lei.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/mark/lei.webp",
+        "sha256": "046818527854664933c03558112de9662b59fcb5112c5df627eb45ec4b7b1aa8",
+        "candidateHash": "046818527854664933c03558112de9662b59fcb5112c5df627eb45ec4b7b1aa8",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/mode/boss/mark/shui.jpg",
+      "category": "historical_image_reference",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/mode/boss/mark/shui.webp",
+        "sha256": "afed929c6a1fba92bd90bb82431bac3ddd44b8f754aac32914afb5277bedc5b1",
+        "candidateHash": "afed929c6a1fba92bd90bb82431bac3ddd44b8f754aac32914afb5277bedc5b1",
+        "exact": true
+      },
+      "reason": "Original declared obsolete path was absent; published alternative exists with matching bytes in locked candidate. Only this exact path, no substitute content or runtime rewrite.",
+      "condition": "Exact path remains absent from upstream publication and source, candidate and upstream replacement match locked bytes, original declarations unchanged; invalidate on changes or observed runtime need."
+    },
+    {
+      "path": "image/character/nong_baoShiShaoNv.jpg.jpg",
+      "category": "historical_duplicate_suffix",
+      "decision": "conditional_exact_exception",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "previousPublicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "replacement": {
+        "path": "image/character/nong_baoShiShaoNv.jpg",
+        "gitBlob": "90a6fc7c2bb23b6b70c018a12202c27e85e88d63"
+      },
+      "reason": "Duplicated extension, no exact runtime reference, correctly named original Git and candidate blob matched; live publication byte comparison required.",
+      "condition": "Missing path remains 404, correctly named path equals pinned original Git blob and live published bytes; otherwise HOLD."
+    },
+    {
+      "path": "node_modules/options/.npmignore",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/options/lib/options.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/options/package.json",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": [
+          "noname/init/index.js",
+          "noname/ui/create/menu/pages/optionsMenu.js"
+        ]
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ultron/.npmignore",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ultron/.travis.yml",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ultron/index.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ultron/package.json",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": [
+          "noname/init/index.js",
+          "noname/ui/create/menu/pages/optionsMenu.js"
+        ]
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ultron/test.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/.npmignore",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/.travis.yml",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/index.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/lib/BufferPool.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/lib/BufferUtil.fallback.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/lib/BufferUtil.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/lib/ErrorCodes.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/lib/Extensions.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/lib/PerMessageDeflate.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/lib/Receiver.hixie.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/lib/Receiver.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/lib/Sender.hixie.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/lib/Sender.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/lib/Validation.fallback.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/lib/Validation.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/lib/WebSocket.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/lib/WebSocketServer.js",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    },
+    {
+      "path": "node_modules/ws/package.json",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": [
+          "noname/init/index.js",
+          "noname/ui/create/menu/pages/optionsMenu.js"
+        ]
+      },
+      "category": "desktop_only_dependency",
+      "decision": "conditional_web_only_exception",
+      "reason": "Historical options/ultron/ws entry in source declaration. No exact web runtime reference or prior file; Node initialization is guarded by window.require. Exemption limited to ordinary browser deployment.",
+      "condition": "Exact path absent in baseline, candidate and pinned original Git and remains HTTP 404; web runtime has no native require. Not approved for desktop, Electron, Node, server or any future dependency."
+    }
+  ],
+  "holds": [
+    {
+      "path": "theme/simple/card.webp",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "gitSource": {
+        "main": null,
+        "extension": null
+      },
+      "references": {
+        "exact": [
+          "noname/library/index.js"
+        ],
+        "relative": [],
+        "basename": []
+      },
+      "decision": "HOLD",
+      "reason": "Selectable original simple theme and dynamic theme CSS loading; missing assets can affect valid web configuration.",
+      "scope": "web"
+    },
+    {
+      "path": "theme/simple/grid.webp",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "gitSource": {
+        "main": null,
+        "extension": null
+      },
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": [
+          "theme/music/style.css",
+          "theme/woodden/style.css"
+        ]
+      },
+      "decision": "HOLD",
+      "reason": "Selectable original simple theme and dynamic theme CSS loading; missing assets can affect valid web configuration.",
+      "scope": "web"
+    },
+    {
+      "path": "theme/simple/style.css",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "gitSource": {
+        "main": null,
+        "extension": null
+      },
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "decision": "HOLD",
+      "reason": "Selectable original simple theme and dynamic theme CSS loading; missing assets can affect valid web configuration.",
+      "scope": "web"
+    },
+    {
+      "path": "theme/simple/unknown.webp",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "gitSource": {
+        "main": null,
+        "extension": null
+      },
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "decision": "HOLD",
+      "reason": "Selectable original simple theme and dynamic theme CSS loading; missing assets can affect valid web configuration.",
+      "scope": "web"
+    },
+    {
+      "path": "theme/simple/wood.webp",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "gitSource": {
+        "main": null,
+        "extension": null
+      },
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": [
+          "theme/music/style.css",
+          "theme/woodden/style.css"
+        ]
+      },
+      "decision": "HOLD",
+      "reason": "Selectable original simple theme and dynamic theme CSS loading; missing assets can affect valid web configuration.",
+      "scope": "web"
+    },
+    {
+      "path": "theme/simple/wood3.webp",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "gitSource": {
+        "main": null,
+        "extension": null
+      },
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": [
+          "theme/music/style.css"
+        ]
+      },
+      "decision": "HOLD",
+      "reason": "Selectable original simple theme and dynamic theme CSS loading; missing assets can affect valid web configuration.",
+      "scope": "web"
+    },
+    {
+      "path": "theme/style/card/new.css",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "gitSource": {
+        "main": null,
+        "extension": null
+      },
+      "references": {
+        "exact": [],
+        "relative": [],
+        "basename": []
+      },
+      "decision": "HOLD",
+      "reason": "Old style menu entry commented out, but retained saved settings and explicit preview/dynamic CSS loading make legacy behavior unresolved.",
+      "scope": "web"
+    },
+    {
+      "path": "theme/style/card/image/new.webp",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "gitSource": {
+        "main": null,
+        "extension": null
+      },
+      "references": {
+        "exact": [
+          "noname/library/index.js"
+        ],
+        "relative": [],
+        "basename": []
+      },
+      "decision": "HOLD",
+      "reason": "Old style menu entry commented out, but retained saved settings and explicit preview/dynamic CSS loading make legacy behavior unresolved.",
+      "scope": "web"
+    },
+    {
+      "path": "image/card/zhuanShu/juejie.webp",
+      "priorDeclared": true,
+      "baselinePresent": false,
+      "publicStatus": 404,
+      "gitSource": {
+        "main": null,
+        "extension": null
+      },
+      "references": {
+        "exact": [
+          "character/shenZiChuangLin.js"
+        ],
+        "relative": [],
+        "basename": []
+      },
+      "decision": "HOLD",
+      "reason": "Original skill has direct case-sensitive markimage reference. Correct-case alternative is not automatically equivalent; no case alias or rule change approved.",
+      "scope": "web"
+    }
+  ]
+}

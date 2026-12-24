@@ -1,0 +1,43 @@
+name: V2 174 resource exception and audio rights adjudication (read-only)
+on:
+  push:
+    branches:
+      - 'integration/v2-174-resource-rights-adjudication-20261224'
+permissions:
+  contents: read
+jobs:
+  adjudication:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Preserve strict committed source and resource acceptance
+        id: strict
+        continue-on-error: true
+        run: node tools/v2-174-release-inventory.mjs
+      - name: Recheck each nonaudio candidate exception and original rights document
+        id: adjudicate
+        if: always()
+        run: node tools/v2-174-resource-adjudication.mjs
+      - name: Save strict and adjudicated evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2-174-resource-rights-adjudication
+          path: |
+            artifacts/v2-release-final/committed-inventory.json
+            artifacts/v2-resource-adjudication/result.json
+            ops/v2-174-resource-exception-ledger.json
+            ops/v2-174-audio-rights-ledger.json
+          if-no-files-found: error
+      - name: Enforce manual release hold
+        if: always()
+        run: |
+          echo 'RELEASE BLOCKED: nine nonaudio holds and 1275 audio permission decisions remain; strict acceptance is not waived. No release operation exists.'
+          exit 1
